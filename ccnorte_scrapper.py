@@ -4,12 +4,13 @@ from i_scrapper import IScrapper
 from race import Race
 
 class CcnorteScrapper(IScrapper):
-    
+
     baseUrl = "https://ccnorte.com"
 
     def get_races(self) -> list[Race]:
         url = f"{self.baseUrl}/evento"
-        response = requests.get(f"{url}/index")
+        # TODO Iterate over pages
+        response = requests.get(f"{url}/index/page/1")
         soup = BeautifulSoup(response.text, 'html.parser')
         races = [Race]
 

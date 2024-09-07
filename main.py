@@ -1,8 +1,7 @@
 from ccnorte_scrapper import CcnorteScrapper
 from sportmaniacs_scrapper import SportmaniacsScrapper
 
-# scrappers = [CcnorteScrapper(), SportmaniacsScrapper()]
-scrappers = [CcnorteScrapper()]
+scrappers = [CcnorteScrapper(), SportmaniacsScrapper()]
 
 for scrapper in scrappers:
     for race in scrapper.get_races():

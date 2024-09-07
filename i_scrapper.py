@@ -7,6 +7,11 @@ class IScrapper(ABC):
     def get_races(self) -> list[Race]:
         pass
 
+    # TODO
+    # @abstractmethod
+    # def get_races(self, filter) -> list[Race]:
+    #     pass
+
     @abstractmethod
     def get_results(self) -> list[dict]:
         pass

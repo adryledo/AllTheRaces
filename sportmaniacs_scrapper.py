@@ -1,33 +1,44 @@
 import requests
 from bs4 import BeautifulSoup
+from i_scrapper import IScrapper
+from race import Race
 
-class sportmaniacs_scrapper:
+class SportmaniacsScrapper(IScrapper):
 
-    def get_sportmaniacs_races():
-        url = "https://sportmaniacs.com/es/races"
+    baseUrl = "https://sportmaniacs.com"
+
+    def get_races(self) -> list[Race]:
+        url = f"{self.baseUrl}/races"
         response = requests.get(url)
         soup = BeautifulSoup(response.text, 'html.parser')
         races = []
 
         # Find the race elements in the HTML
-        race_elements = soup.find_all('div', class_='race-class')  # Adjust the class name based on the actual HTML
+        race_elements = soup.find_all('article', attrs={'data-race-card': True})
 
         for race in race_elements:
-            race_name = race.find('h2').text.strip()
-            race_id = race['data-id']  # Adjust based on the actual HTML
-            race_link = f"https://sportmaniacs.com/es/races/{race_name.replace(' ', '-').lower()}-{race_id}"
-            races.append({
-                'name': race_name,
-                'id': race_id,
-                'link': race_link
-            })
+
+            title = race.find('h3', class_='card-title').text.strip()
+            region = race.find('div', class_='text-muted u-fz-sm').find_all('span')[-1].next_sibling.strip()
+            date = race.find('time')['datetime']
+            link = race.find('a', class_='card raceCard card--interactive')['href']
+            if not link.startswith('http'):
+                link = self.baseUrl + link
+            
+            races.append(Race(
+                title, 
+                region, 
+                date, 
+                link,
+            ))
 
         return races
 
 
-    def get_race_details_sportmaniacs(race_id, race_name):
-        url = f"https://sportmaniacs.com/es/races/{race_name}-{race_id}"
+    def get_results(self) -> list[dict]:
+        url = f"{self.baseUrl}/results"
         response = requests.get(url)
         soup = BeautifulSoup(response.text, 'html.parser')
+        details = []
         # Add your scraping logic here
         return details
