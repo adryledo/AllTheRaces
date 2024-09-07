@@ -1,34 +1,49 @@
 import requests
 from bs4 import BeautifulSoup
+from i_scrapper import IScrapper
+from race import Race
 
-class ccnorte_scrapper:
+class CcnorteScrapper(IScrapper):
+    
+    baseUrl = "https://ccnorte.com"
 
-    def get_ccnorte_races():
-        url = "https://ccnorte.com/evento/index"
-        response = requests.get(url)
+    def get_races(self) -> list[Race]:
+        url = f"{self.baseUrl}/evento"
+        response = requests.get(f"{url}/index")
         soup = BeautifulSoup(response.text, 'html.parser')
-        races = []
+        races = [Race]
 
         # Find the race elements in the HTML
-        race_elements = soup.find_all('div', class_='race-class')  # Adjust the class name based on the actual HTML
+        race_elements = soup.find_all('article', class_='evento-sumary')
 
         for race in race_elements:
-            race_name = race.find('h2').text.strip()
-            race_id = race['data-id']  # Adjust based on the actual HTML
-            race_link = f"https://ccnorte.com/evento/detalle/dp/11/id/{race_id}/{race_name.replace(' ', '-').lower()}"
-            races.append({
-                'name': race_name,
-                'id': race_id,
-                'link': race_link
-            })
+            race_title = race.find('span', itemprop='name').text.strip()
+            race_date = race.find('span', itemprop='startDate')['content']
+            race_link = race.find('a', itemprop='url')['href']
+            # race_id = race_link.split('/')[4]
+            # race_name = race_link.split('/')[-1]
+            if not race_link.startswith('http'):
+                race_link = self.baseUrl + race_link
+            # race_image = race.find('meta', itemprop='image')['content']
+            race_region = race.find('span', itemprop='addressRegion').text
+
+            races.append(Race(
+                race_title,
+                race_region,
+                race_date,
+                race_link,
+            ))
 
         return races
 
 
-    def get_race_details_ccnorte(race_id, race_name):
-        url = f"https://ccnorte.com/evento/detalle/dp/11/id/{race_id}/{race_name}"
+    def get_results(self) -> dict:
+        # url = f"https://ccnorte.com/evento/detalle/dp/11/id/{race_id}/{race_name}"
+        url = f"{self.baseUrl}/resultados"
+
         response = requests.get(url)
         soup = BeautifulSoup(response.text, 'html.parser')
+        details = []
         # Add your scraping logic here
         return details
 
