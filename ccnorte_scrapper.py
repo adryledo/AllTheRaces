@@ -12,7 +12,7 @@ class CcnorteScrapper(IScrapper):
         # TODO Iterate over pages
         response = requests.get(f"{url}/index/page/1")
         soup = BeautifulSoup(response.text, 'html.parser')
-        races = [Race]
+        races = []
 
         # Find the race elements in the HTML
         race_elements = soup.find_all('article', class_='evento-sumary')
