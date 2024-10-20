@@ -6,7 +6,7 @@ class Race:
         self.link = link
 
     def __repr__(self):
-        return f'''Race(
+        return f'''{__name__}(
         \t title={self.title},
         \t region={self.region},
         \t date={self.date},

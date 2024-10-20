@@ -1,7 +1,7 @@
 from race import Race
 from flask import Flask, render_template, request
 from flask_paginate import Pagination, get_page_parameter
-from race_importer import import_races
+from race_importer import import_races, import_results
 from datetime import datetime
 
 app = Flask(__name__)
@@ -16,7 +16,7 @@ def get_paginated(pageItems: list[Race]):
     return pagination_inscriptions,pagination
 
 inscriptions: list[Race] = import_races()
-results: list[Race] = import_races()
+results: list[Race] = import_results()
 
 @app.route('/')
 def home():

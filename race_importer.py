@@ -1,5 +1,6 @@
 from i_scrapper import IScrapper
 from ccnorte_scrapper import CcnorteScrapper
+from race_result import RaceResult
 from sportmaniacs_scrapper import SportmaniacsScrapper
 from race import Race
 
@@ -14,3 +15,14 @@ def import_races() -> list[Race]:
         print("\n")
 
     return races
+
+
+def import_results() -> list[RaceResult]:
+    results: list[RaceResult] = []
+    for scrapper in scrappers:
+        for result in scrapper.get_results():
+            results.append(result)
+            print(result)
+        print('\n')
+
+    return results
