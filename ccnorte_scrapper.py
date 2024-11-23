@@ -1,5 +1,6 @@
 import requests
 from bs4 import BeautifulSoup
+from datetime import datetime
 from i_scrapper import IScrapper
 from race import Race
 from race_result import RaceResult
@@ -52,15 +53,12 @@ class CcnorteScrapper(IScrapper):
         for race in race_elements:
             header = race.find('header')
             results_title = header.find('h2').text.strip()
-            results_date = header.find('span', class_='label label-default').text.strip()
+            date_string = header.find('span', class_='label label-default').text.strip()
+            results_date = datetime.strptime(date_string, '%d %b. %Y').date().isoformat()
             results_link = ""
             li_elements = race.find_all('li', class_='resultados-carreras__item')
 
-            # Extract href attributes from <a> tags within these <ul> elements
-            # TODO Optimize without iterating over all elements
-            hrefs = [li.find('a', href=True)['href'] for li in li_elements]
-            if hrefs:
-                results_link = self.common_prefix(hrefs) # TODO Use array of links instead of taking prefix
+            results_link = li_elements[0].find('a', href=True)['href']
 
             if not results_link.startswith('http'):
                 results_link = self.baseUrl + results_link
@@ -72,19 +70,4 @@ class CcnorteScrapper(IScrapper):
             ))
 
         return results
-
-    # Function to find the common prefix in a list of URLs
-    @staticmethod
-    def common_prefix(strings: list[str]) -> str:
-        if not strings:
-            return ""
-        prefix = strings[0]
-        for string in strings[1:]:
-            while not string.startswith(prefix):
-                # Compare without the last section '/'
-                prefix = prefix.rsplit('/', 1)[0]
-                if not prefix:
-                    return ""
-        return prefix
-
 

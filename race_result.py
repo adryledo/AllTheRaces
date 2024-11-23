@@ -2,7 +2,7 @@ class RaceResult:
     def __init__(self, title, date, link):
         self.title = title
         self.date = date
-        self.link = link # TODO Change to array
+        self.link = link
 
     def __repr__(self):
         return f'''{__name__}(

@@ -14,7 +14,7 @@ def import_races() -> list[Race]:
             print(race)
         print("\n")
 
-    return races
+    return sorted(races, key=lambda race: race.date)
 
 
 def import_results() -> list[RaceResult]:
@@ -25,4 +25,4 @@ def import_results() -> list[RaceResult]:
             print(result)
         print('\n')
 
-    return results
+    return sorted(results, key=lambda result: result.date, reverse=True)

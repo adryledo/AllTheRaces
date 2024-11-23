@@ -11,7 +11,6 @@
             <div class="card-body">
                 <h5 class="card-title">{{ race.title }}</h5>
                 <p class="card-text">{{ race.region }}</p>
-                <!-- TODO Invalid ISO Format for ccnorte -->
                 <p class="card-text">{{ datetime.fromisoformat(race.date).strftime('%d/%m/%Y') }}</p>
                 <a href="{{ race.link }}" class="btn btn-primary" target="_blank">View Details</a>
             </div>
