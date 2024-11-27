@@ -4,9 +4,20 @@
 
 {% block content %}
 <h1 class="my-4">Inscriptions</h1>
-<div class="row">
+
+<!-- Search Bar -->
+<div class="mb-4">
+    <input 
+        type="text" 
+        id="searchBar" 
+        class="form-control" 
+        placeholder="Search races by name..." 
+        oninput="filterRaces()">
+</div>
+
+<div id="racesContainer" class="row">
     {% for race in inscriptions %}
-    <div class="col-md-4">
+    <div class="col-md-4 race-card" data-title="{{ race.title | lower }}">
         <div class="card mb-4 shadow-sm">
             <div class="card-body">
                 <h5 class="card-title">{{ race.title }}</h5>
@@ -21,4 +32,36 @@
 <div class="d-flex justify-content-center">
     {{ pagination.links }}
 </div>
+
+<script>
+    const allRaces = {{ inscriptions | tojson | safe }};
+    
+    function filterRaces() {
+        const searchBar = document.getElementById('searchBar');
+        const filter = searchBar.value.toLowerCase();
+        const racesContainer = document.getElementById('racesContainer');
+        var filteredRaces = allRaces;
+        if (filter.length >= 3)
+            filteredRaces = allRaces.filter(race => race.title.toLowerCase().includes(filter))
+
+        racesContainer.innerHTML = '';
+        
+        filteredRaces.forEach(race => {
+            const raceCard = `
+                <div class="col-md-4 race-card" data-title="${race.title.toLowerCase()}">
+                    <div class="card mb-4 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">${race.title}</h5>
+                            <p class="card-text">${race.region}</p>
+                            <p class="card-text">${new Date(race.date).toLocaleDateString()}</p>
+                            <a href="${race.link}" class="btn btn-primary" target="_blank">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+            racesContainer.innerHTML += raceCard;
+        });
+    }
+</script>
+
 {% endblock %}

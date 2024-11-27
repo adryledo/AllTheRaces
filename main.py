@@ -25,6 +25,7 @@ def home():
 @app.route('/inscriptions')
 def inscriptions_page():
     pagination_inscriptions, pagination = get_paginated(inscriptions)
+    pagination_inscriptions = [race.__dict__ for race in pagination_inscriptions]
     return render_template('inscriptions.html', inscriptions=pagination_inscriptions, pagination=pagination, datetime=datetime)
 
 @app.route('/results')
