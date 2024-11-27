@@ -8,7 +8,7 @@ app = Flask(__name__)
 
 def get_paginated(pageItems: list[Race]):
     page = request.args.get(get_page_parameter(), type=int, default=1)
-    per_page = 9
+    per_page = 27
     offset = (page - 1) * per_page
     total = len(pageItems)
     pagination_inscriptions = pageItems[offset: offset + per_page]
