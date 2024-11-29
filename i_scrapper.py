@@ -4,7 +4,7 @@ from race import Race
 class IScrapper(ABC):
     
     @abstractmethod
-    def get_races(self) -> list[Race]:
+    def get_races(self, maxRaces: int = None) -> list[Race]:
         pass
 
     # TODO

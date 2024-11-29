@@ -8,30 +8,47 @@ class SportmaniacsScrapper(IScrapper):
 
     baseUrl = "https://sportmaniacs.com"
 
-    def get_races(self) -> list[Race]:
-        url = f"{self.baseUrl}/races?page=1"
-        response = requests.get(url)
-        soup = BeautifulSoup(response.text, 'html.parser')
+    def get_races(self, maxRaces: int = None) -> list[Race]:
+        page = 1
         races = []
 
-        # Find the race elements in the HTML
-        race_elements = soup.find_all('article', attrs={'data-race-card': True})
+        while True:
+            url = f"{self.baseUrl}/races?page={page}"
+            response = requests.get(url)
+            soup = BeautifulSoup(response.text, 'html.parser')
 
-        for race in race_elements:
+            # Find the race elements in the HTML
+            race_elements = soup.find_all('article', attrs={'data-race-card': True})
 
-            title = race.find('h3', class_='card-title').text.strip()
-            region = race.find('div', class_='text-muted u-fz-sm').find_all('span')[-1].next_sibling.strip()
-            date = race.find('time')['datetime']
-            link = race.find('a', class_='card raceCard card--interactive')['href']
-            if not link.startswith('http'):
-                link = self.baseUrl + link
+            # Break if no more races found
+            if not race_elements:
+                break
+
+            for race_element in race_elements:
+                race_title = race_element.find('h3', class_='card-title').text.strip()
+                race_region = race_element.find('div', class_='text-muted u-fz-sm').find_all('span')[-1].next_sibling.strip()
+                race_date = race_element.find('time')['datetime']
+                race_link = race_element.find('a', class_='card raceCard card--interactive')['href']
+                if not race_link.startswith('http'):
+                    race_link = self.baseUrl + race_link
             
-            races.append(Race(
-                title, 
-                region, 
-                date, 
-                link,
-            ))
+                race = Race(
+                    title = race_title,
+                    region = race_region,
+                    date = race_date,
+                    link = race_link,
+                )
+
+                if race in races:
+                    return races
+                
+                races.append(race)
+
+                # Break if maxRaces reached
+                if maxRaces and len(races) >= maxRaces:
+                    return races
+
+            page += 1
 
         return races
 

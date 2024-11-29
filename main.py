@@ -27,6 +27,24 @@ def inscriptions_page():
     pagination_inscriptions, pagination = get_paginated(inscriptions)
     pagination_inscriptions = [race.__dict__ for race in pagination_inscriptions]
     return render_template('inscriptions.html', inscriptions=pagination_inscriptions, pagination=pagination, datetime=datetime)
+    
+@app.route('/api/inscriptions')
+def api_inscriptions():
+    page = request.args.get(get_page_parameter(), default=1, type=int)
+    per_page = 27  # Adjust as needed
+    offset = (page - 1) * per_page
+    total = len(inscriptions)
+    paginated_inscriptions = inscriptions[offset: offset + per_page]
+    
+    # Serialize the races to JSON format
+    paginated_inscriptions = [race.__dict__ for race in paginated_inscriptions]
+    
+    return {
+        'inscriptions': paginated_inscriptions,
+        'page': page,
+        'total_pages': (total + per_page - 1) // per_page,  # Calculate total pages
+        'total_items': total
+    }
 
 @app.route('/results')
 def results_page():
