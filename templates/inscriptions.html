@@ -97,7 +97,15 @@
 
         if (filter.length >= 3)
             filteredRaces = allRaces.filter(race =>
-                race.title.toLowerCase().includes(filter)
+                race.title
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .includes(
+                        filter
+                            .normalize('NFD')
+                            .replace(/[\u0300-\u036f]/g, '')
+                    )
             );
         else
             filteredRaces = allRaces;

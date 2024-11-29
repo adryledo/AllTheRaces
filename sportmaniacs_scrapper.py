@@ -9,7 +9,7 @@ class SportmaniacsScrapper(IScrapper):
     baseUrl = "https://sportmaniacs.com"
 
     def get_races(self) -> list[Race]:
-        url = f"{self.baseUrl}/races"
+        url = f"{self.baseUrl}/races?page=1"
         response = requests.get(url)
         soup = BeautifulSoup(response.text, 'html.parser')
         races = []
