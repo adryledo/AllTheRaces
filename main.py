@@ -1,3 +1,4 @@
+import unicodedata
 from race import Race
 from flask import Flask, render_template, request
 from flask_paginate import Pagination, get_page_parameter
@@ -45,6 +46,15 @@ def api_inscriptions():
         'total_pages': (total + per_page - 1) // per_page,  # Calculate total pages
         'total_items': total
     }
+
+#endpoint to search inscriptions whose title contain a string provided as a query parameter. ignoring case, locale and accents
+#example: http://localhost:5000/api/inscriptions/search?title=trail
+@app.route('/api/inscriptions/search', methods=['GET'])
+def search_inscriptions():
+    search_string = request.args.get('title', '').lower()
+    filtered_inscriptions = [race.__dict__ for race in inscriptions if search_string in unicodedata.normalize('NFKD', race.title).lower()]
+    return {'inscriptions': filtered_inscriptions}
+
 
 @app.route('/results')
 def results_page():

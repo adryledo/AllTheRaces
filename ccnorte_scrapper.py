@@ -1,3 +1,4 @@
+import dateparser
 import requests
 from bs4 import BeautifulSoup
 from datetime import datetime
@@ -66,7 +67,7 @@ class CcnorteScrapper(IScrapper):
             header = race.find('header')
             results_title = header.find('h2').text.strip()
             date_string = header.find('span', class_='label label-default').text.strip()
-            results_date = datetime.strptime(date_string, '%d %b. %Y').date().isoformat()
+            results_date = dateparser.parse(date_string, languages=['es']).date().isoformat()
             results_link = ""
             li_elements = race.find_all('li', class_='resultados-carreras__item')
 
