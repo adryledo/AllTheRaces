@@ -1,11 +1,20 @@
+import os
 import unicodedata
 from race import Race
 from flask import Flask, render_template, request
+from flask_cors import CORS
 from flask_paginate import Pagination, get_page_parameter
 from race_importer import import_races, import_results
 from datetime import datetime
 
-app = Flask(__name__)
+if os.environ.get('FLASK_ENV') == 'production':
+    # app = Flask(__name__, static_folder="dist/assets", template_folder="dist")
+    app = Flask(__name__, static_folder="../frontend/dist/assets", template_folder="../frontend/dist")
+else:
+    app = Flask(__name__, template_folder='./templates')
+
+CORS(app, resources={r"/api/*": {"origins": "http://127.0.0.1:3000"}})
+
 
 def get_paginated(pageItems: list[Race]):
     page = request.args.get(get_page_parameter(), type=int, default=1)
@@ -21,7 +30,7 @@ results: list[Race] = import_results()
 
 @app.route('/')
 def home():
-    return render_template('landing.html')
+    return render_template('index.html')
 
 @app.route('/inscriptions')
 def inscriptions_page():
