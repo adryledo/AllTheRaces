@@ -4,7 +4,7 @@
     <div class="row">
     <!-- Iterate over race results -->
     <div
-        v-for="race in results"
+        v-for="race in paginatedResults"
         :key="race.id"
         class="col-md-4"
     >
@@ -33,7 +33,7 @@
         class="page-item"
         :class="{ disabled: currentPage === 1 }"
         >
-        <button class="page-link" @click="goToPreviousPage">&#171; Prev</button>
+        <button class="page-link" @click="goToPreviousPage">&#171;</button>
         </li>
         <li
         v-for="page in totalPages"
@@ -45,9 +45,9 @@
         </li>
         <li
         class="page-item"
-        :class="{ disabled: currentPage === totalPages }"
+        :class="{ disabled: serverPage === totalServerPages }"
         >
-        <button class="page-link" @click="goToNextPage">Next &#187;</button>
+        <button class="page-link" @click="goToNextPage">&#187;</button>
         </li>
     </ul>
     </div>
@@ -58,37 +58,73 @@
 import { ref, computed } from "vue";
 import axios from 'axios';
 
+const fetchNextServerPage = async (page) => {
+    try {
+    const response = await axios.get(`http://127.0.0.1:5000/api/results`, {
+        params: { page },
+    });
+    return {
+        results: response.data.results,
+        totalPages: response.data.total_pages
+    };
+    } catch (error) {
+    console.error('Error fetching next server page:', error);
+    return { results: [], totalPages: 0 };
+    }
+};
+
 export default {
     name: "ResultsPage",
-    setup() {
-        const results = ref(window.initialData || []);
+    async setup() {
+        const allResults = ref([]);
+        const filteredResults = ref([]);
         const currentPage = ref(1);
+        const serverPage = ref(1);
+        const totalServerPages = ref(1);
         const resultsPerPage = 9;
 
-        // Total pages based on results
-        const totalPages = computed(() =>
-            Math.ceil(results.value.length / resultsPerPage)
-        );
+        const initialData = await fetchNextServerPage(1);
+        allResults.value = initialData.results;
+        filteredResults.value = [...allResults.value];
+        totalServerPages.value = initialData.totalPages;
 
-        // Paginated results for the current page
         const paginatedResults = computed(() => {
-            const start = (currentPage.value - 1) * resultsPerPage;
-            const end = currentPage.value * resultsPerPage;
-            return results.value.slice(start, end);
+            if (!filteredResults.value) return [];
+
+            return filteredResults.value.slice(
+                (currentPage.value - 1) * resultsPerPage,
+                currentPage.value * resultsPerPage
+            );
+        });
+
+        const totalPages = computed(() => {
+            if (!filteredResults.value) return 0;
+
+            return Math.ceil(filteredResults.value.length / resultsPerPage);
         });
 
         const goToPage = (page) => {
-            if (page > 0 && page <= totalPages.value) {
-                currentPage.value = page;
-            }
+            currentPage.value = page;
         };
 
         const goToPreviousPage = () => {
             if (currentPage.value > 1) currentPage.value--;
         };
 
-        const goToNextPage = () => {
-            if (currentPage.value < totalPages.value) currentPage.value++;
+        const goToNextPage = async () => {
+            if (currentPage.value >= totalPages.value && serverPage.value < totalServerPages.value) {
+                const newResults = await fetchNextServerPage(serverPage.value + 1);
+                if (newResults.results && newResults.results.length > 0) {
+                    serverPage.value++;
+                    allResults.value = allResults.value.concat(newResults.results);
+                    totalServerPages.value = newResults.totalPages;
+                    filteredResults.value = [...allResults.value];
+                }
+            }
+
+            if (currentPage.value < totalPages.value) {
+                goToPage(currentPage.value + 1);
+            }
         };
 
         // Format date (similar to Jinja2's datetime formatting)
@@ -97,23 +133,14 @@ export default {
             return new Date(date).toLocaleDateString(undefined, options);
         };
 
-        const fetchResults = async () => {
-            try {
-                const response = await axios.get("/api/results");
-                results.value = response.data;
-            } catch (error) {
-                console.error("Error fetching results:", error);
-            }
-        };
-
         return {
-        results: paginatedResults,
-        currentPage,
-        totalPages,
-        goToPage,
-        goToPreviousPage,
-        goToNextPage,
-        formatDate,
+            paginatedResults,
+            currentPage,
+            totalPages,
+            goToPage,
+            goToPreviousPage,
+            goToNextPage,
+            formatDate,
         };
     },
 };
@@ -122,4 +149,3 @@ export default {
 <style>
 /* Add your custom styles here */
 </style>
-  

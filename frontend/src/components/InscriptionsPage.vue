@@ -45,7 +45,10 @@
           >
             <button class="page-link" @click="goToPage(page)">{{ page }}</button>
           </li>
-          <li class="page-item">
+          <li
+              class="page-item"
+              :class="{ disabled: serverPage === totalServerPages }"
+            >
             <button class="page-link" @click="goToNextPage">&#187;</button>
           </li>
         </ul>
@@ -58,6 +61,7 @@
 import { ref, computed } from 'vue';
 import axios from 'axios';
 
+//TODO Extract common code between Results and Inscriptions page to module
 const fetchNextServerPage = async (page) => {
   try {
     const response = await axios.get(`http://127.0.0.1:5000/api/inscriptions`, {

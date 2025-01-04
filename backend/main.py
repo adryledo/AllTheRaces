@@ -70,5 +70,23 @@ def results_page():
     pagination_results, pagination = get_paginated(results)
     return render_template('results.html', results=pagination_results, pagination=pagination, datetime=datetime)
 
+@app.route('/api/results')
+def api_results():
+    page = request.args.get(get_page_parameter(), default=1, type=int)
+    per_page = 27  # Adjust as needed
+    offset = (page - 1) * per_page
+    total = len(results)
+    paginated_results = results[offset: offset + per_page]
+    
+    # Serialize the races to JSON format
+    paginated_results = [race.__dict__ for race in paginated_results]
+    
+    return {
+        'results': paginated_results,
+        'page': page,
+        'total_pages': (total + per_page - 1) // per_page,  # Calculate total pages
+        'total_items': total
+    }
+
 if __name__ == '__main__':
     app.run(debug=True)

@@ -54,6 +54,7 @@ class SportmaniacsScrapper(IScrapper):
 
 
     def get_results(self) -> list[dict]:
+        #TODO Iterate over pages
         url = f"{self.baseUrl}/results"
         response = requests.get(url)
         soup = BeautifulSoup(response.text, 'html.parser')

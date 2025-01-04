@@ -55,6 +55,7 @@ class CcnorteScrapper(IScrapper):
 
     def get_results(self) -> list[RaceResult]:
         # url = f"https://ccnorte.com/evento/detalle/dp/11/id/{race_id}/{race_name}"
+        #TODO Iterate over pages
         url = f"{self.baseUrl}/resultados"
 
         response = requests.get(url)

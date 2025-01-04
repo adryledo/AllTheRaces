@@ -10,23 +10,6 @@
             "request": "launch",
             "program": "backend\\main.py",
             "console": "integratedTerminal"
-        },
-        {
-            "name": "Python Debugger: Flask",
-            "type": "debugpy",
-            "request": "launch",
-            "module": "flask",
-            "env": {
-                "FLASK_APP": "backend\\main.py",
-                "FLASK_DEBUG": "1"
-            },
-            "args": [
-                "run",
-                "--no-debugger",
-                "--no-reload"
-            ],
-            "jinja": true,
-            "autoStartBrowser": false
         }
     ]
 }
