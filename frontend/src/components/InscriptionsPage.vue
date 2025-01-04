@@ -63,22 +63,31 @@ const fetchNextServerPage = async (page) => {
     const response = await axios.get(`http://127.0.0.1:5000/api/inscriptions`, {
       params: { page },
     });
-    return response.data.inscriptions;
+    return {
+      inscriptions: response.data.inscriptions,
+      totalPages: response.data.total_pages
+    };
   } catch (error) {
     console.error('Error fetching next server page:', error);
-    return [];
+    return { inscriptions: [], totalPages: 0 };
   }
 };
 
 export default {
   name: 'InscriptionsPage',
   async setup() {
-    const allRaces = ref(await fetchNextServerPage(1) || []);
-    const filteredRaces = ref([...allRaces.value]); // Copy initial races to filteredRaces
+    const allRaces = ref([]);
+    const filteredRaces = ref([]);
     const searchQuery = ref('');
     const currentPage = ref(1);
     const serverPage = ref(1);
+    const totalServerPages = ref(1);
     const racesPerPage = 9;
+
+    const initialData = await fetchNextServerPage(1);
+    allRaces.value = initialData.inscriptions;
+    filteredRaces.value = [...allRaces.value];
+    totalServerPages.value = initialData.totalPages;
 
     const paginatedRaces = computed(() => {
       if (!filteredRaces.value) return [];
@@ -121,7 +130,6 @@ export default {
       currentPage.value = page;
     };
 
-    // Filter races and reset pagination
     const filterAndPaginate = () => {
       const lowerCaseFilter = searchQuery.value.toLowerCase();
 
@@ -139,6 +147,7 @@ export default {
         );
       } else {
         filteredRaces.value = [...allRaces.value];
+        return;
       }
 
       goToPage(1);
@@ -149,20 +158,19 @@ export default {
     };
 
     const goToNextPage = async () => {
-      if (currentPage.value >= totalPages.value) {
+      if (currentPage.value >= totalPages.value && serverPage.value < totalServerPages.value) {
         const newRaces = await fetchNextServerPage(serverPage.value + 1);
-        if (newRaces && newRaces.length > 0) {
+        if (newRaces.inscriptions && newRaces.inscriptions.length > 0) {
           serverPage.value++;
-          allRaces.value = allRaces.value.concat(newRaces);
-          // filteredRaces.value = allRaces.value;
+          allRaces.value = allRaces.value.concat(newRaces.inscriptions);
+          totalServerPages.value = newRaces.totalPages;
           resetFilter();
         }
       }
 
-      goToPage(currentPage.value + 1);
-      // if (filteredRaces.value) {
-      //   currentPage.value++;
-      // }
+      if (currentPage.value < totalPages.value) {
+        goToPage(currentPage.value + 1);
+      }
     };
 
     return {
