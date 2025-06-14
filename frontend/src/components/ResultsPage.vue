@@ -1,196 +1,65 @@
 <template>
-<div>
-    <h1 class="my-4">Results</h1>
-    <SearchBar
-      v-model="searchQuery"
-      placeholder="Search results by name..."
-      @search="searchResults"
-      @clear="clearSearchBar"
-      @input="filterAndPaginate"
-    />
-    <div class="row">
-        
-    <div
-        v-for="race in paginatedResults"
-        :key="race.id"
-        class="col-md-4"
-    >
+  <GalleryPage
+    title="Results"
+    searchPlaceholder="Search results by name..."
+    :fetchPage="fetchPage"
+    :searchApi="searchApi"
+    :itemsPerPage="9"
+  >
+    <template #item="{ item }">
+      <div :key="item.id" class="col-md-4">
         <div class="card mb-4 shadow-sm">
-        <div class="card-body">
-            <h5 class="card-title">{{ race.title }}</h5>
-            <p class="card-text">{{ race.region }}</p>
-            <p class="card-text">{{ formatDate(race.date) }}</p>
-            <a
-            :href="race.link"
-            class="btn btn-primary"
-            target="_blank"
-            rel="noopener noreferrer"
-            >
-            View Details
-            </a>
+          <div class="card-body">
+            <h5 class="card-title">{{ item.title }}</h5>
+            <p class="card-text">{{ item.region }}</p>
+            <p class="card-text">{{ formatDate(item.date) }}</p>
+            <a :href="item.link" class="btn btn-primary" target="_blank" rel="noopener noreferrer">View Details</a>
+          </div>
         </div>
-        </div>
-    </div>
-    </div>
-
-    <PaginationControls
-      :currentPage="currentPage"
-      :totalPages="totalPages"
-      :serverPage="serverPage"
-      :totalServerPages="totalServerPages"
-      @previous="goToPreviousPage"
-      @next="goToNextPage"
-      @goto="goToPage"
-    />
-    
-</div>
+      </div>
+    </template>
+  </GalleryPage>
 </template>
 
 <script>
-import { ref, computed } from "vue";
 import axios from 'axios';
-import SearchBar from './SearchBar.vue';
-import PaginationControls from './PaginationControls.vue';
-
-const fetchNextServerPage = async (page) => {
-  try {
-    const response = await axios.get(`http://127.0.0.1:5000/api/results`, {
-      params: { page },
-    });
-    return {
-      results: response.data.results,
-      totalPages: response.data.total_pages
-    };
-  } catch (error) {
-    console.error('Error fetching next server page:', error);
-    return { results: [], totalPages: 0 };
-  }
-};
+import GalleryPage from './GalleryPage.vue';
 
 export default {
-    name: "ResultsPage",
-    components: {
-      SearchBar,
-      PaginationControls
-    },
-    async setup() {
-        const allResults = ref([]);
-        const filteredResults = ref([]);
-        const currentPage = ref(1);
-        const serverPage = ref(1);
-        const totalServerPages = ref(1);
-        const resultsPerPage = 9;
-        const searchQuery = ref('');
-
-        const initialData = await fetchNextServerPage(1);
-        allResults.value = initialData.results;
-        filteredResults.value = [...allResults.value];
-        totalServerPages.value = initialData.totalPages;
-
-        const paginatedResults = computed(() => {
-            if (!filteredResults.value) return [];
-
-            return filteredResults.value.slice(
-                (currentPage.value - 1) * resultsPerPage,
-                currentPage.value * resultsPerPage
-            );
+  name: 'ResultsPage',
+  components: { GalleryPage },
+  setup() {
+    const fetchPage = async (page) => {
+      try {
+        const response = await axios.get(`http://127.0.0.1:5000/api/results`, {
+          params: { page },
         });
-
-        const totalPages = computed(() => {
-            if (!filteredResults.value) return 0;
-
-            return Math.ceil(filteredResults.value.length / resultsPerPage);
-        });
-
-        const goToPage = (page) => {
-            currentPage.value = page;
-        };
-
-        const goToPreviousPage = () => {
-            if (currentPage.value > 1) currentPage.value--;
-        };
-
-        const goToNextPage = async () => {
-            if (currentPage.value >= totalPages.value && serverPage.value < totalServerPages.value) {
-                const newResults = await fetchNextServerPage(serverPage.value + 1);
-                if (newResults.results && newResults.results.length > 0) {
-                    serverPage.value++;
-                    allResults.value = allResults.value.concat(newResults.results);
-                    totalServerPages.value = newResults.totalPages;
-                    resetFilter();
-                }
-            }
-
-            if (currentPage.value < totalPages.value) {
-                goToPage(currentPage.value + 1);
-            }
-        };
-
-        const searchResults = async () => {
-            try {
-                const response = await axios.get(`http://127.0.0.1:5000/api/results/search`, {
-                    params: { title: searchQuery.value }
-                });
-                filteredResults.value = response.data.results;
-                goToPage(1);
-            } catch (error) {
-                console.error('Error fetching search results:', error);
-            }
-        };
-
-        const clearSearchBar = () => {
-            resetFilter();
-            goToPage(1);
-        };
-
-        const resetFilter = () => {
-            searchQuery.value = '';
-            filteredResults.value = [...allResults.value];
-        };
-
-        const filterAndPaginate = () => {
-          const lowerCaseFilter = searchQuery.value.toLowerCase();
-
-          if (lowerCaseFilter.length >= 3) {
-            filteredResults.value = allResults.value.filter(race =>
-              race.title
-                .toLowerCase()
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .includes(
-                  lowerCaseFilter
-                    .normalize('NFD')
-                    .replace(/[\u0300-\u036f]/g, '')
-                )
-            );
-          } else {
-            filteredResults.value = [...allResults.value];
-            return;
-          }
-          goToPage(1);
-        };
-
-        // Format date (similar to Jinja2's datetime formatting)
-        const formatDate = (date) => {
-            const options = { day: "2-digit", month: "2-digit", year: "numeric" };
-            return new Date(date).toLocaleDateString(undefined, options);
-        };
-
         return {
-            paginatedResults,
-            currentPage,
-            serverPage,
-            totalPages,
-            goToPage,
-            goToPreviousPage,
-            goToNextPage,
-            formatDate,
-            searchQuery,
-            searchResults,
-            clearSearchBar,
-            filterAndPaginate,
+          items: response.data.results,
+          totalPages: response.data.total_pages
         };
-    },
+      } catch (error) {
+        console.error('Error fetching next server page:', error);
+        return { items: [], totalPages: 0 };
+      }
+    };
+    const searchApi = async (query) => {
+      try {
+        const response = await axios.get(`http://127.0.0.1:5000/api/results/search`, {
+          params: { title: query }
+        });
+        return response.data.results;
+      } catch (error) {
+        console.error('Error fetching search results:', error);
+        return [];
+      }
+    };
+    const formatDate = (date) => {
+      const options = { day: '2-digit', month: '2-digit', year: 'numeric' };
+      return new Date(date).toLocaleDateString(undefined, options);
+    };
+    return { fetchPage, searchApi, formatDate };
+  }
 };
 </script>
 

@@ -1,183 +1,60 @@
 <template>
-  <div>
-    <h1 class="my-4">Inscriptions</h1>
-    <SearchBar
-      v-model="searchQuery"
-      placeholder="Search races by name..."
-      @search="searchRaces"
-      @clear="clearSearchBar"
-      @input="filterAndPaginate"
-    />
-
-    <div class="row">
-      <div
-        v-for="race in paginatedRaces"
-        :key="race.id"
-        class="col-md-4 race-card"
-      >
+  <GalleryPage
+    title="Inscriptions"
+    searchPlaceholder="Search races by name..."
+    :fetchPage="fetchPage"
+    :searchApi="searchApi"
+    :itemsPerPage="9"
+  >
+    <template #item="{ item }">
+      <div :key="item.id" class="col-md-4 race-card">
         <div class="card mb-4 shadow-sm">
           <div class="card-body">
-            <h5 class="card-title">{{ race.title }}</h5>
-            <p class="card-text">{{ race.region }}</p>
-            <p class="card-text">{{ new Date(race.date).toLocaleDateString() }}</p>
-            <a :href="race.link" class="btn btn-primary" target="_blank">View Details</a>
+            <h5 class="card-title">{{ item.title }}</h5>
+            <p class="card-text">{{ item.region }}</p>
+            <p class="card-text">{{ new Date(item.date).toLocaleDateString() }}</p>
+            <a :href="item.link" class="btn btn-primary" target="_blank">View Details</a>
           </div>
         </div>
       </div>
-    </div>
-
-    <PaginationControls
-      :currentPage="currentPage"
-      :totalPages="totalPages"
-      :serverPage="serverPage"
-      :totalServerPages="totalServerPages"
-      @previous="goToPreviousPage"
-      @next="goToNextPage"
-      @goto="goToPage"
-    />
-    
-  </div>
+    </template>
+  </GalleryPage>
 </template>
 
 <script>
-import { ref, computed } from 'vue';
 import axios from 'axios';
-import SearchBar from './SearchBar.vue';
-import PaginationControls from './PaginationControls.vue';
-
-//TODO Extract common code between Results and Inscriptions page to module
-const fetchNextServerPage = async (page) => {
-  try {
-    const response = await axios.get(`http://127.0.0.1:5000/api/inscriptions`, {
-      params: { page },
-    });
-    return {
-      inscriptions: response.data.inscriptions,
-      totalPages: response.data.total_pages
-    };
-  } catch (error) {
-    console.error('Error fetching next server page:', error);
-    return { inscriptions: [], totalPages: 0 };
-  }
-};
+import GalleryPage from './GalleryPage.vue';
 
 export default {
   name: 'InscriptionsPage',
-  components: {
-    SearchBar,
-    PaginationControls
-  },
-  async setup() {
-    const allRaces = ref([]);
-    const filteredRaces = ref([]);
-    const searchQuery = ref('');
-    const currentPage = ref(1);
-    const serverPage = ref(1);
-    const totalServerPages = ref(1);
-    const racesPerPage = 9;
-
-    const initialData = await fetchNextServerPage(1);
-    allRaces.value = initialData.inscriptions;
-    filteredRaces.value = [...allRaces.value];
-    totalServerPages.value = initialData.totalPages;
-
-    const paginatedRaces = computed(() => {
-      if (!filteredRaces.value) return [];
-
-      return filteredRaces.value.slice(
-        (currentPage.value - 1) * racesPerPage,
-        currentPage.value * racesPerPage
-      );
-    });
-
-    const totalPages = computed(() => {
-      if (!filteredRaces.value) return 0;
-
-      return Math.ceil(filteredRaces.value.length / racesPerPage);
-    });
-
-    const searchRaces = async () => {
+  components: { GalleryPage },
+  setup() {
+    const fetchPage = async (page) => {
+      try {
+        const response = await axios.get(`http://127.0.0.1:5000/api/inscriptions`, {
+          params: { page },
+        });
+        return {
+          items: response.data.inscriptions,
+          totalPages: response.data.total_pages
+        };
+      } catch (error) {
+        console.error('Error fetching next server page:', error);
+        return { items: [], totalPages: 0 };
+      }
+    };
+    const searchApi = async (query) => {
       try {
         const response = await axios.get(`http://127.0.0.1:5000/api/inscriptions/search`, {
-          params: { title: searchQuery.value },
+          params: { title: query },
         });
-        filteredRaces.value = response.data.inscriptions;
-        goToPage(1);
+        return response.data.inscriptions;
       } catch (error) {
         console.error('Error searching races:', error);
+        return [];
       }
     };
-
-    const clearSearchBar = () => {
-      resetFilter();
-      goToPage(1);
-    };
-
-    const resetFilter = () => {
-      searchQuery.value = '';
-      filteredRaces.value = [...allRaces.value];
-    };
-
-    const goToPage = (page) => {
-      currentPage.value = page;
-    };
-
-    const filterAndPaginate = () => {
-      const lowerCaseFilter = searchQuery.value.toLowerCase();
-
-      if (lowerCaseFilter.length >= 3) {
-        filteredRaces.value = allRaces.value.filter(race =>
-          race.title
-            .toLowerCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .includes(
-              lowerCaseFilter
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-            )
-        );
-      } else {
-        filteredRaces.value = [...allRaces.value];
-        return;
-      }
-
-      goToPage(1);
-    };
-
-    const goToPreviousPage = () => {
-      if (currentPage.value > 1) currentPage.value--;
-    };
-
-    const goToNextPage = async () => {
-      if (currentPage.value >= totalPages.value && serverPage.value < totalServerPages.value) {
-        const newRaces = await fetchNextServerPage(serverPage.value + 1);
-        if (newRaces.inscriptions && newRaces.inscriptions.length > 0) {
-          serverPage.value++;
-          allRaces.value = allRaces.value.concat(newRaces.inscriptions);
-          totalServerPages.value = newRaces.totalPages;
-          resetFilter();
-        }
-      }
-
-      if (currentPage.value < totalPages.value) {
-        goToPage(currentPage.value + 1);
-      }
-    };
-
-    return {
-      searchQuery,
-      currentPage,
-      serverPage,
-      paginatedRaces,
-      totalPages,
-      goToPage,
-      goToPreviousPage,
-      goToNextPage,
-      searchRaces,
-      clearSearchBar,
-      filterAndPaginate
-    };
+    return { fetchPage, searchApi };
   }
 };
 </script>
