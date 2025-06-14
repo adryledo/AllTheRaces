@@ -2,16 +2,13 @@
   <div>
     <h1 class="my-4">Inscriptions</h1>
     <div class="mb-4">
-      <input
+      <SearchBar
         v-model="searchQuery"
-        @input="filterAndPaginate"
-        @keyup.enter="searchRaces"
-        type="text"
-        class="form-control"
         placeholder="Search races by name..."
+        @search="searchRaces"
+        @clear="clearSearchBar"
+        @input="filterAndPaginate"
       />
-      <button class="btn btn-primary mt-2" @click="searchRaces">Search</button>
-      <button class="btn btn-primary mt-2" @click="clearSearchBar">Clear</button>
     </div>
 
     <div class="row">
@@ -60,6 +57,7 @@
 <script>
 import { ref, computed } from 'vue';
 import axios from 'axios';
+import SearchBar from './SearchBar.vue';
 
 //TODO Extract common code between Results and Inscriptions page to module
 const fetchNextServerPage = async (page) => {
@@ -79,6 +77,9 @@ const fetchNextServerPage = async (page) => {
 
 export default {
   name: 'InscriptionsPage',
+  components: {
+    SearchBar
+  },
   async setup() {
     const allRaces = ref([]);
     const filteredRaces = ref([]);

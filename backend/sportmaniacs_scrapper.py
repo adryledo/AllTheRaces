@@ -1,3 +1,4 @@
+from typing import Optional
 import requests
 from bs4 import BeautifulSoup
 from i_scrapper import IScrapper
@@ -8,9 +9,9 @@ class SportmaniacsScrapper(IScrapper):
 
     baseUrl = "https://sportmaniacs.com"
 
-    def get_races(self, maxRaces: int = None) -> list[Race]:
+    def get_races(self, maxRaces: Optional[int] = None) -> list[Race]:
         page = 1
-        races = []
+        races = list[Race]()
 
         while True:
             url = f"{self.baseUrl}/races?page={page}"
@@ -53,12 +54,12 @@ class SportmaniacsScrapper(IScrapper):
         return races
 
 
-    def get_results(self) -> list[dict]:
+    def get_results(self, maxRaces: Optional[int] = None) -> list[RaceResult]:
         #TODO Iterate over pages
         url = f"{self.baseUrl}/results"
         response = requests.get(url)
         soup = BeautifulSoup(response.text, 'html.parser')
-        details = []
+        details = list[RaceResult]()
         
         race_elements = soup.find_all('article', attrs={'data-race-card': True})
 

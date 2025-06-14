@@ -1,3 +1,4 @@
+from typing import Optional
 import dateparser
 import requests
 from bs4 import BeautifulSoup
@@ -11,9 +12,9 @@ class CcnorteScrapper(IScrapper):
     baseUrl = "https://ccnorte.com"
     headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
 
-    def get_races(self, maxRaces: int = None) -> list[Race]:
+    def get_races(self, maxRaces: Optional[int] = None) -> list[Race]:
         url = f"{self.baseUrl}/evento"
-        races = []
+        races = list[Race]()
         page = 1
 
         while True:
@@ -53,22 +54,26 @@ class CcnorteScrapper(IScrapper):
         return races
 
 
-    def get_results(self) -> list[RaceResult]:
+    def get_results(self, maxRaces: Optional[int] = None) -> list[RaceResult]:
         # url = f"https://ccnorte.com/evento/detalle/dp/11/id/{race_id}/{race_name}"
         #TODO Iterate over pages
         url = f"{self.baseUrl}/resultados"
 
         response = requests.get(url)
         soup = BeautifulSoup(response.text, 'html.parser')
-        results = []
-
+        results = list[RaceResult]()
+        
         race_elements = soup.find_all('article', class_='row section-margin')
 
         for race in race_elements:
             header = race.find('header')
             results_title = header.find('h2').text.strip()
             date_string = header.find('span', class_='label label-default').text.strip()
-            results_date = dateparser.parse(date_string, languages=['es']).date().isoformat()
+            parsed_date = dateparser.parse(date_string, languages=['es'])
+            if parsed_date:
+                results_date = parsed_date.date().isoformat()
+            else:
+                results_date = date_string
             results_link = ""
             li_elements = race.find_all('li', class_='resultados-carreras__item')
 

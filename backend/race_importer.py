@@ -20,7 +20,7 @@ def import_races() -> list[Race]:
 def import_results() -> list[RaceResult]:
     results: list[RaceResult] = []
     for scrapper in scrappers:
-        for result in scrapper.get_results():
+        for result in scrapper.get_results(50):
             results.append(result)
             print(result)
         print('\n')

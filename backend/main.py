@@ -1,5 +1,6 @@
 import os
 import unicodedata
+from race_result import RaceResult
 from race import Race
 from flask import Flask, render_template, request
 from flask_cors import CORS
@@ -16,7 +17,7 @@ else:
 CORS(app, resources={r"/api/*": {"origins": "http://127.0.0.1:3000"}})
 
 
-def get_paginated(pageItems: list[Race]):
+def get_paginated(pageItems: list) -> tuple[list, Pagination]:
     page = request.args.get(get_page_parameter(), type=int, default=1)
     per_page = 27
     offset = (page - 1) * per_page
@@ -26,7 +27,7 @@ def get_paginated(pageItems: list[Race]):
     return pagination_inscriptions,pagination
 
 inscriptions: list[Race] = import_races()
-results: list[Race] = import_results()
+results: list[RaceResult] = import_results()
 
 @app.route('/')
 def home():
@@ -87,6 +88,14 @@ def api_results():
         'total_pages': (total + per_page - 1) // per_page,  # Calculate total pages
         'total_items': total
     }
+
+#endpoint to search results whose title contain a string provided as a query parameter. ignoring case, locale and accents
+#example: http://localhost:5000/api/results/search?title=trail
+@app.route('/api/results/search', methods=['GET'])
+def search_results():
+    search_string = request.args.get('title', '').lower()
+    filtered_results = [result.__dict__ for result in results if search_string in unicodedata.normalize('NFKD', result.title).lower()]
+    return {'results': filtered_results}
 
 if __name__ == '__main__':
     app.run(debug=True)
