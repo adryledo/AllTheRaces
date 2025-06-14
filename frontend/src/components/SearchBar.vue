@@ -8,7 +8,7 @@
       class="form-control"
       :placeholder="placeholder || 'Search...'"
     />
-    <button class="btn btn-primary mt-2" @click="$emit('search')">Search</button>
+    <button class="btn btn-primary mt-2 me-2" @click="$emit('search')">Search</button>
     <button class="btn btn-primary mt-2" @click="$emit('clear')">Clear</button>
   </div>
 </template>

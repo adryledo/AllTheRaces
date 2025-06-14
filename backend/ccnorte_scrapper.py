@@ -2,7 +2,6 @@ from typing import Optional
 import dateparser
 import requests
 from bs4 import BeautifulSoup
-from datetime import datetime
 from i_scrapper import IScrapper
 from race import Race
 from race_result import RaceResult
@@ -56,37 +55,50 @@ class CcnorteScrapper(IScrapper):
 
     def get_results(self, maxRaces: Optional[int] = None) -> list[RaceResult]:
         # url = f"https://ccnorte.com/evento/detalle/dp/11/id/{race_id}/{race_name}"
-        #TODO Iterate over pages
-        url = f"{self.baseUrl}/resultados"
-
-        response = requests.get(url)
-        soup = BeautifulSoup(response.text, 'html.parser')
         results = list[RaceResult]()
-        
-        race_elements = soup.find_all('article', class_='row section-margin')
+        page = 1
 
-        for race in race_elements:
-            header = race.find('header')
-            results_title = header.find('h2').text.strip()
-            date_string = header.find('span', class_='label label-default').text.strip()
-            parsed_date = dateparser.parse(date_string, languages=['es'])
-            if parsed_date:
-                results_date = parsed_date.date().isoformat()
-            else:
-                results_date = date_string
-            results_link = ""
-            li_elements = race.find_all('li', class_='resultados-carreras__item')
+        while True:
+            url = f"{self.baseUrl}/resultados/{page}"
+            response = requests.get(url)
+            soup = BeautifulSoup(response.text, 'html.parser')
+            race_elements = soup.find_all('article', class_='row section-margin')
 
-            results_link = li_elements[0].find('a', href=True)['href']
+            if not race_elements:
+                break
 
-            if not results_link.startswith('http'):
-                results_link = self.baseUrl + results_link
-        
-            results.append(RaceResult(
-                title = results_title,
-                date = results_date,
-                link = results_link
-            ))
+            for race in race_elements:
+                header = race.find('header')
+                results_title = header.find('h2').text.strip()
+                date_string = header.find('span', class_='label label-default').text.strip()
+                parsed_date = dateparser.parse(date_string, languages=['es'])
+                if parsed_date:
+                    results_date = parsed_date.date().isoformat()
+                else:
+                    results_date = date_string
+                results_link = ""
+                li_elements = race.find_all('li', class_='resultados-carreras__item')
+
+                results_link = li_elements[0].find('a', href=True)['href']
+
+                if not results_link.startswith('http'):
+                    results_link = self.baseUrl + results_link
+                
+                result = RaceResult(
+                    title = results_title,
+                    date = results_date,
+                    link = results_link
+                )
+
+                if result in results:
+                    return results
+                
+                results.append(result)
+
+                if maxRaces and len(results) >= maxRaces:
+                    return results
+                
+            page += 1
 
         return results
 

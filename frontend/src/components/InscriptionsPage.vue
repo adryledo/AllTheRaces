@@ -1,15 +1,13 @@
 <template>
   <div>
     <h1 class="my-4">Inscriptions</h1>
-    <div class="mb-4">
-      <SearchBar
-        v-model="searchQuery"
-        placeholder="Search races by name..."
-        @search="searchRaces"
-        @clear="clearSearchBar"
-        @input="filterAndPaginate"
-      />
-    </div>
+    <SearchBar
+      v-model="searchQuery"
+      placeholder="Search races by name..."
+      @search="searchRaces"
+      @clear="clearSearchBar"
+      @input="filterAndPaginate"
+    />
 
     <div class="row">
       <div
@@ -28,29 +26,16 @@
       </div>
     </div>
 
-    <div class="d-flex justify-content-center my-3">
-      <nav aria-label="Pagination">
-        <ul class="pagination">
-          <li class="page-item">
-            <button class="page-link" @click="goToPreviousPage">&#171;</button>
-          </li>
-          <li
-            v-for="page in totalPages"
-            :key="page"
-            class="page-item"
-            :class="{ active: currentPage === page }"
-          >
-            <button class="page-link" @click="goToPage(page)">{{ page }}</button>
-          </li>
-          <li
-              class="page-item"
-              :class="{ disabled: serverPage === totalServerPages }"
-            >
-            <button class="page-link" @click="goToNextPage">&#187;</button>
-          </li>
-        </ul>
-      </nav>
-    </div>
+    <PaginationControls
+      :currentPage="currentPage"
+      :totalPages="totalPages"
+      :serverPage="serverPage"
+      :totalServerPages="totalServerPages"
+      @previous="goToPreviousPage"
+      @next="goToNextPage"
+      @goto="goToPage"
+    />
+    
   </div>
 </template>
 
@@ -58,6 +43,7 @@
 import { ref, computed } from 'vue';
 import axios from 'axios';
 import SearchBar from './SearchBar.vue';
+import PaginationControls from './PaginationControls.vue';
 
 //TODO Extract common code between Results and Inscriptions page to module
 const fetchNextServerPage = async (page) => {
@@ -78,7 +64,8 @@ const fetchNextServerPage = async (page) => {
 export default {
   name: 'InscriptionsPage',
   components: {
-    SearchBar
+    SearchBar,
+    PaginationControls
   },
   async setup() {
     const allRaces = ref([]);

@@ -9,7 +9,7 @@
       @input="filterAndPaginate"
     />
     <div class="row">
-    <!-- Iterate over race results -->
+        
     <div
         v-for="race in paginatedResults"
         :key="race.id"
@@ -33,31 +33,16 @@
     </div>
     </div>
 
-    <!-- Pagination controls -->
-    <div class="d-flex justify-content-center my-4">
-    <ul class="pagination">
-        <li
-        class="page-item"
-        :class="{ disabled: currentPage === 1 }"
-        >
-        <button class="page-link" @click="goToPreviousPage">&#171;</button>
-        </li>
-        <li
-        v-for="page in totalPages"
-        :key="page"
-        class="page-item"
-        :class="{ active: currentPage === page }"
-        >
-        <button class="page-link" @click="goToPage(page)">{{ page }}</button>
-        </li>
-        <li
-        class="page-item"
-        :class="{ disabled: serverPage === totalServerPages }"
-        >
-        <button class="page-link" @click="goToNextPage">&#187;</button>
-        </li>
-    </ul>
-    </div>
+    <PaginationControls
+      :currentPage="currentPage"
+      :totalPages="totalPages"
+      :serverPage="serverPage"
+      :totalServerPages="totalServerPages"
+      @previous="goToPreviousPage"
+      @next="goToNextPage"
+      @goto="goToPage"
+    />
+    
 </div>
 </template>
 
@@ -65,6 +50,7 @@
 import { ref, computed } from "vue";
 import axios from 'axios';
 import SearchBar from './SearchBar.vue';
+import PaginationControls from './PaginationControls.vue';
 
 const fetchNextServerPage = async (page) => {
   try {
@@ -84,7 +70,8 @@ const fetchNextServerPage = async (page) => {
 export default {
     name: "ResultsPage",
     components: {
-      SearchBar
+      SearchBar,
+      PaginationControls
     },
     async setup() {
         const allResults = ref([]);
