@@ -7,13 +7,28 @@
     :itemsPerPage="9"
   >
     <template #item="{ item }">
-      <div :key="item.id" class="col-md-4 race-card">
-        <div class="card mb-4 shadow-sm">
-          <div class="card-body">
-            <h5 class="card-title">{{ item.title }}</h5>
-            <p class="card-text">{{ item.region }}</p>
-            <p class="card-text">{{ new Date(item.date).toLocaleDateString() }}</p>
-            <a :href="item.link" class="btn btn-primary" target="_blank">View Details</a>
+      <div :key="item.id" class="race-card">
+        <div class="card mb-4 shadow-sm race-modern-card">
+          <div class="card-body race-card-body">
+            <div class="race-card-header">
+              <div class="race-date-block">
+                <div class="race-date-month">{{ new Date(item.date).toLocaleString('default', { month: 'short' }).toUpperCase() }}</div>
+                <div class="race-date-day">{{ new Date(item.date).getDate() }}</div>
+              </div>
+              <div class="race-title-loc">
+                <div class="race-title">{{ item.title }}</div>
+                <div class="race-location"><span class="race-location-icon">📍</span> {{ item.region }}</div>
+              </div>
+            </div>
+            <div class="race-tags">
+              <span class="race-tag">Road Race</span>
+              <span class="race-tag">Popular</span>
+            </div>
+            <div class="race-card-action">
+              <a :href="item.link" class="btn button-primary" target="_blank">
+                View Details <span class="race-details-arrow">→</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -58,3 +73,7 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+@import '../styles/gallery-card.css';
+</style>

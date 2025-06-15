@@ -1,18 +1,22 @@
 <template>
-  <div>
-    <h1 class="my-4">{{ title }}</h1>
-    <SearchBar
-      v-model="searchQuery"
-      :placeholder="searchPlaceholder"
-      @search="searchItems"
-      @clear="clearSearchBar"
-      @input="filterAndPaginate"
-    />
-
-    <div class="row">
+  <div class="gallery-hero">
+    <div class="gallery-hero-content">
+      <h1 class="gallery-title">{{ title }}</h1>
+      <SearchBar
+        v-model="searchQuery"
+        :placeholder="searchPlaceholder"
+        @search="searchItems"
+        @clear="clearSearchBar"
+        @input="filterAndPaginate"
+        class="gallery-searchbar"
+      />
+    </div>
+  </div>
+  <div class="gallery-container">
+    <div class="row gallery-row">
       <slot name="item" v-for="item in paginatedItems" :item="item" :key="item.id"></slot>
     </div>
-
+    
     <PaginationControls
       :currentPage="currentPage"
       :totalPages="totalPages"
@@ -21,6 +25,7 @@
       @previous="goToPreviousPage"
       @next="goToNextPage"
       @goto="goToPage"
+      class="gallery-pagination"
     />
   </div>
 </template>
