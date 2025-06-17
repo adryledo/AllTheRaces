@@ -35,15 +35,4 @@ export default {
   name: "App",
 };
 </script>
-
-<style>
-.card {
-  height: 250px;
-}
-.card-body {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-</style>
   

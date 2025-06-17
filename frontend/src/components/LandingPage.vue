@@ -1,12 +1,14 @@
 <template>
-  <div class="text-center">
-    <h1 class="my-4">Welcome to AllTheRaces</h1>
-    <div class="row">
-      <div class="col-md-6">
-        <router-link to="/inscriptions" class="btn button-section btn-lg">Inscriptions</router-link>
-      </div>
-      <div class="col-md-6">
-        <router-link to="/results" class="btn button-section btn-lg">Results</router-link>
+  <div class="gallery-hero">
+    <div class="gallery-hero-content">
+      <h1 class="gallery-title">Welcome to AllTheRaces</h1>
+      <div class="row">
+        <div class="col-md-6">
+          <router-link to="/inscriptions" class="btn button-section">Inscriptions</router-link>
+        </div>
+        <div class="col-md-6">
+          <router-link to="/results" class="btn button-section">Results</router-link>
+        </div>
       </div>
     </div>
   </div>

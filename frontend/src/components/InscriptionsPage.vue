@@ -8,8 +8,8 @@
   >
     <template #item="{ item }">
       <div :key="item.id" class="race-card">
-        <div class="card mb-4 shadow-sm race-modern-card">
-          <div class="card-body race-card-body">
+        <div class="mb-4 shadow-sm race-modern-card">
+          <div class="race-card-body">
             <div class="race-card-header">
               <div class="race-date-block">
                 <div class="race-date-month">{{ new Date(item.date).toLocaleString('default', { month: 'short' }).toUpperCase() }}</div>

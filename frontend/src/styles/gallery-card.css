@@ -1,19 +1,18 @@
-
 .race-modern-card {
   min-height: 270px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: #fff;
-  border-radius: 1.25rem;
-  box-shadow: 0 4px 24px 0 #0001;
+  background: var(--card-bg);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
   border: none;
   transition: box-shadow 0.2s, transform 0.2s;
   padding: 0;
   position: relative;
 }
 .race-modern-card:hover {
-  box-shadow: 0 8px 32px 0 #1abc9c33;
+  box-shadow: var(--card-shadow-hover);
   transform: translateY(-4px) scale(1.025);
   z-index: 2;
 }
@@ -30,24 +29,24 @@
   margin-bottom: 1rem;
 }
 .race-date-block {
-  background: #e0f7f3;
+  background: var(--date-bg);
   border-radius: 1rem;
   padding: 0.5rem 0.75rem;
   text-align: center;
   min-width: 48px;
-  box-shadow: 0 2px 8px 0 #1abc9c11;
+  box-shadow: var(--card-shadow-light);
   font-family: 'Inter', sans-serif;
 }
 .race-date-month {
   font-size: 0.85rem;
   font-weight: 700;
-  color: #1abc9c;
+  color: var(--primary);
   letter-spacing: 1px;
 }
 .race-date-day {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #212529;
+  color: var(--text-main);
   line-height: 1;
 }
 .race-title-loc {
@@ -59,13 +58,13 @@
 .race-title {
   font-size: 1.15rem;
   font-weight: 600;
-  color: #212529;
+  color: var(--text-main);
   margin-bottom: 0.1rem;
   line-height: 1.2;
 }
 .race-location {
   font-size: 0.98rem;
-  color: #6c757d;
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   gap: 0.3rem;
@@ -80,15 +79,15 @@
   flex-wrap: wrap;
 }
 .race-tag {
-  background: #f8f9fa;
-  color: #1abc9c;
+  background: var(--tag-bg);
+  color: var(--primary);
   font-size: 0.85rem;
   font-weight: 600;
   border-radius: 0.75rem;
   padding: 0.25rem 0.85rem;
   letter-spacing: 0.5px;
-  border: 1.5px solid #e0f7f3;
-  box-shadow: 0 1px 4px 0 #1abc9c11;
+  border: 1.5px solid var(--tag-border);
+  box-shadow: var(--card-shadow-light);
 }
 .race-card-action {
   margin-top: auto;
