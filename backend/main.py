@@ -4,9 +4,8 @@ from race_result import RaceResult
 from race import Race
 from flask import Flask, render_template, request
 from flask_cors import CORS
-from flask_paginate import Pagination, get_page_parameter
+from flask_paginate import get_page_parameter
 from race_importer import import_races, import_results
-from datetime import datetime
 
 if os.environ.get('FLASK_ENV') == 'production':
     # app = Flask(__name__, static_folder="dist/assets", template_folder="dist")
@@ -17,15 +16,6 @@ else:
 CORS(app, resources={r"/api/*": {"origins": "http://127.0.0.1:3000"}})
 
 
-def get_paginated(pageItems: list) -> tuple[list, Pagination]:
-    page = request.args.get(get_page_parameter(), type=int, default=1)
-    per_page = 27
-    offset = (page - 1) * per_page
-    total = len(pageItems)
-    pagination_inscriptions = pageItems[offset: offset + per_page]
-    pagination = Pagination(page=page, total=total, per_page=per_page, css_framework='bootstrap4')
-    return pagination_inscriptions,pagination
-
 inscriptions: list[Race] = import_races()
 results: list[RaceResult] = import_results()
 
@@ -33,12 +23,7 @@ results: list[RaceResult] = import_results()
 def home():
     return render_template('index.html')
 
-@app.route('/inscriptions')
-def inscriptions_page():
-    pagination_inscriptions, pagination = get_paginated(inscriptions)
-    pagination_inscriptions = [race.__dict__ for race in pagination_inscriptions]
-    return render_template('inscriptions.html', inscriptions=pagination_inscriptions, pagination=pagination, datetime=datetime)
-    
+
 @app.route('/api/inscriptions')
 def api_inscriptions():
     page = request.args.get(get_page_parameter(), default=1, type=int)
@@ -65,11 +50,6 @@ def search_inscriptions():
     filtered_inscriptions = [race.__dict__ for race in inscriptions if search_string in unicodedata.normalize('NFKD', race.title).lower()]
     return {'inscriptions': filtered_inscriptions}
 
-
-@app.route('/results')
-def results_page():
-    pagination_results, pagination = get_paginated(results)
-    return render_template('results.html', results=pagination_results, pagination=pagination, datetime=datetime)
 
 @app.route('/api/results')
 def api_results():
