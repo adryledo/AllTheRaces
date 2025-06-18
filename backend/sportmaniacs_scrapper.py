@@ -1,3 +1,4 @@
+from typing import Optional
 import requests
 from bs4 import BeautifulSoup
 from i_scrapper import IScrapper
@@ -8,9 +9,9 @@ class SportmaniacsScrapper(IScrapper):
 
     baseUrl = "https://sportmaniacs.com"
 
-    def get_races(self, maxRaces: int = None) -> list[Race]:
+    def get_races(self, maxRaces: Optional[int] = None) -> list[Race]:
         page = 1
-        races = []
+        races = list[Race]()
 
         while True:
             url = f"{self.baseUrl}/races?page={page}"
@@ -53,26 +54,44 @@ class SportmaniacsScrapper(IScrapper):
         return races
 
 
-    def get_results(self) -> list[dict]:
-        url = f"{self.baseUrl}/results"
-        response = requests.get(url)
-        soup = BeautifulSoup(response.text, 'html.parser')
-        details = []
-        
-        race_elements = soup.find_all('article', attrs={'data-race-card': True})
+    def get_results(self, maxRaces: Optional[int] = None) -> list[RaceResult]:
+        page = 1
+        results = list[RaceResult]()
 
-        for race in race_elements:
-            title = race.find('h3', class_='card-title').text.strip()
-            date = race.find('time')['datetime']
-            # region = race.find('div', class_='text-muted u-fz-sm').find_all('span')[-1].next_sibling.strip()
-            link = race.find('a', class_='card raceCard card--interactive')['href']
-            if not link.startswith('http'):
-                link = self.baseUrl + link
+        while True:
+            url = f"{self.baseUrl}/results?page={page}"
+            response = requests.get(url)
+            soup = BeautifulSoup(response.text, 'html.parser')
 
-            details.append(RaceResult(
-                title = title,
-                date = date,
-                link = link
-            ))
+            race_elements = soup.find_all('article', attrs={'data-race-card': True})
 
-        return details
+            # Break if no more races found
+            if not race_elements:
+                break
+
+            for race in race_elements:
+                title = race.find('h3', class_='card-title').text.strip()
+                date = race.find('time')['datetime']
+                # region = race.find('div', class_='text-muted u-fz-sm').find_all('span')[-1].next_sibling.strip()
+                link = race.find('a', class_='card raceCard card--interactive')['href']
+                if not link.startswith('http'):
+                    link = self.baseUrl + link
+
+                result = RaceResult(
+                    title = title,
+                    date = date,
+                    link = link
+                )
+
+                if result in results:
+                    return results
+
+                results.append(result)
+
+                # Break if maxRaces reached
+                if maxRaces and len(results) >= maxRaces:
+                    return results
+
+            page += 1
+
+        return results

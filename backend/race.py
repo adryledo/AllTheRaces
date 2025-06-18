@@ -10,7 +10,7 @@ class Race:
             return (self.title == other.title
                 and self.region == other.region
                 and self.date == other.date
-                and self.link == other.link
+                # and self.link == other.link
             )
         return False
 

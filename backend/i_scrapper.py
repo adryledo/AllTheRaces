@@ -1,10 +1,12 @@
 from abc import ABC, abstractmethod
+from typing import Optional
+from race_result import RaceResult
 from race import Race
 
 class IScrapper(ABC):
     
     @abstractmethod
-    def get_races(self, maxRaces: int = None) -> list[Race]:
+    def get_races(self, maxRaces: Optional[int] = None) -> list[Race]:
         pass
 
     # TODO
@@ -13,5 +15,5 @@ class IScrapper(ABC):
     #     pass
 
     @abstractmethod
-    def get_results(self) -> list[dict]:
+    def get_results(self, maxRaces: Optional[int] = None) -> list[RaceResult]:
         pass

@@ -1,0 +1,79 @@
+<template>
+  <GalleryPage
+    title="Inscriptions"
+    searchPlaceholder="Search races by name..."
+    :fetchPage="fetchPage"
+    :searchApi="searchApi"
+    :itemsPerPage="9"
+  >
+    <template #item="{ item }">
+      <div :key="item.id" class="race-card">
+        <div class="mb-4 shadow-sm race-modern-card">
+          <div class="race-card-body">
+            <div class="race-card-header">
+              <div class="race-date-block">
+                <div class="race-date-month">{{ new Date(item.date).toLocaleString('default', { month: 'short' }).toUpperCase() }}</div>
+                <div class="race-date-day">{{ new Date(item.date).getDate() }}</div>
+              </div>
+              <div class="race-title-loc">
+                <div class="race-title">{{ item.title }}</div>
+                <div class="race-location"><span class="race-location-icon">📍</span> {{ item.region }}</div>
+              </div>
+            </div>
+            <div class="race-tags">
+              <span class="race-tag">Road Race</span>
+              <span class="race-tag">Popular</span>
+            </div>
+            <div class="race-card-action">
+              <a :href="item.link" class="btn button-primary" target="_blank">
+                View Details <span class="race-details-arrow">→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </GalleryPage>
+</template>
+
+<script>
+import axios from 'axios';
+import GalleryPage from './GalleryPage.vue';
+
+export default {
+  name: 'InscriptionsPage',
+  components: { GalleryPage },
+  setup() {
+    const fetchPage = async (page) => {
+      try {
+        const response = await axios.get(`http://127.0.0.1:5000/api/inscriptions`, {
+          params: { page },
+        });
+        return {
+          items: response.data.inscriptions,
+          totalPages: response.data.total_pages
+        };
+      } catch (error) {
+        console.error('Error fetching next server page:', error);
+        return { items: [], totalPages: 0 };
+      }
+    };
+    const searchApi = async (query) => {
+      try {
+        const response = await axios.get(`http://127.0.0.1:5000/api/inscriptions/search`, {
+          params: { title: query },
+        });
+        return response.data.inscriptions;
+      } catch (error) {
+        console.error('Error searching races:', error);
+        return [];
+      }
+    };
+    return { fetchPage, searchApi };
+  }
+};
+</script>
+
+<style scoped>
+@import '../styles/gallery-card.css';
+</style>
