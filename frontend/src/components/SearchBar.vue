@@ -6,7 +6,7 @@
       @keyup.enter="$emit('search')"
       type="text"
       class="form-control"
-      :placeholder="placeholder"
+      :placeholder="computedPlaceholder"
     />
     <div class="d-flex gap-2 mt-3">
       <button class="btn button-primary" @click="$emit('search')">{{$t('search.search')}}</button>
@@ -25,7 +25,12 @@ export default {
     },
     placeholder: {
       type: String,
-      default: $t('search.placeholder')
+      default: ''
+    }
+  },
+  computed: {
+    computedPlaceholder() {
+      return this.placeholder || this.$t('search.placeholder');
     }
   },
   emits: ['update:modelValue', 'search', 'clear', 'input']

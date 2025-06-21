@@ -1,0 +1,33 @@
+{
+  "app": {
+    "home": "Inicio",
+    "inscriptions": "Inscripciones",
+    "results": "Clasificaciones",
+    "allTheRaces": "AllTheRaces",
+    "loading": "Cargando..."
+  },
+  "landing": {
+    "welcome": "Bienvenido a AllTheRaces",
+    "inscriptions": "Inscripciones",
+    "results": "Clasificaciones"
+  },
+  "inscriptions": {
+    "title": "Inscripciones",
+    "searchPlaceholder": "Buscar carreras por nombre...",
+    "roadRace": "Carrera de Ruta",
+    "popular": "Popular",
+    "viewDetails": "Ver Detalles"
+  },
+  "results": {
+    "title": "Clasificaciones",
+    "searchPlaceholder": "Buscar carreras por nombre...",
+    "result": "Clasificación",
+    "official": "Oficial",
+    "viewDetails": "Ver Detalles"
+  },
+  "search": {
+    "placeholder": "Buscar...",
+    "search": "Buscar",
+    "clear": "Limpiar"
+  }
+}
