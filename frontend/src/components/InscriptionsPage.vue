@@ -1,7 +1,7 @@
 <template>
   <GalleryPage
-    title="Inscriptions"
-    searchPlaceholder="Search races by name..."
+    :title="$t('inscriptions.title')"
+    :searchPlaceholder="$t('inscriptions.searchPlaceholder')"
     :fetchPage="fetchPage"
     :searchApi="searchApi"
     :itemsPerPage="9"
@@ -12,7 +12,7 @@
           <div class="race-card-body">
             <div class="race-card-header">
               <div class="race-date-block">
-                <div class="race-date-month">{{ new Date(item.date).toLocaleString('default', { month: 'short' }).toUpperCase() }}</div>
+                <div class="race-date-month">{{ new Date(item.date).toLocaleString($i18n.locale, { month: 'short' }).toUpperCase() }}</div>
                 <div class="race-date-day">{{ new Date(item.date).getDate() }}</div>
               </div>
               <div class="race-title-loc">
@@ -21,12 +21,12 @@
               </div>
             </div>
             <div class="race-tags">
-              <span class="race-tag">Road Race</span>
-              <span class="race-tag">Popular</span>
+              <span class="race-tag">{{$t('inscriptions.roadRace')}}</span>
+              <span class="race-tag">{{$t('inscriptions.popular')}}</span>
             </div>
             <div class="race-card-action">
               <a :href="item.link" class="btn button-primary" target="_blank">
-                View Details <span class="race-details-arrow">→</span>
+                {{$t('inscriptions.viewDetails')}} <span class="race-details-arrow">→</span>
               </a>
             </div>
           </div>

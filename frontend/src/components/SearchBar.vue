@@ -6,11 +6,11 @@
       @keyup.enter="$emit('search')"
       type="text"
       class="form-control"
-      :placeholder="placeholder || 'Search...'"
+      :placeholder="placeholder"
     />
     <div class="d-flex gap-2 mt-3">
-      <button class="btn button-primary" @click="$emit('search')">Search</button>
-      <button class="btn button-primary" @click="$emit('clear')">Clear</button>
+      <button class="btn button-primary" @click="$emit('search')">{{$t('search.search')}}</button>
+      <button class="btn button-primary" @click="$emit('clear')">{{$t('search.clear')}}</button>
     </div>
   </div>
 </template>
@@ -25,7 +25,7 @@ export default {
     },
     placeholder: {
       type: String,
-      default: 'Search...'
+      default: $t('search.placeholder')
     }
   },
   emits: ['update:modelValue', 'search', 'clear', 'input']
