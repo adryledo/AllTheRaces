@@ -1,7 +1,7 @@
 <template>
   <GalleryPage
-    title="Inscriptions"
-    searchPlaceholder="Search races by name..."
+    :title="$t('results.title')"
+    :searchPlaceholder="$t('results.searchPlaceholder')"
     :fetchPage="fetchPage"
     :searchApi="searchApi"
     :itemsPerPage="9"
@@ -12,21 +12,21 @@
           <div class="race-card-body">
             <div class="race-card-header">
               <div class="race-date-block">
-                <div class="race-date-month">{{ new Date(item.date).toLocaleString('default', { month: 'short' }).toUpperCase() }}</div>
+                <div class="race-date-month">{{ new Date(item.date).toLocaleString($i18n.locale, { month: 'short' }).toUpperCase() }}</div>
                 <div class="race-date-day">{{ new Date(item.date).getDate() }}</div>
               </div>
               <div class="race-title-loc">
                 <div class="race-title">{{ item.title }}</div>
-                <div class="race-location"><span class="race-location-icon">📍</span> {{ item.region }}</div>
+                <!-- <div class="race-location"><span class="race-location-icon">📍</span> {{ item.region }}</div> -->
               </div>
             </div>
-            <div class="race-tags">
-              <span class="race-tag">Road Race</span>
-              <span class="race-tag">Popular</span>
-            </div>
+            <!-- <div class="race-tags">
+              <span class="race-tag">{{$t('results.result')}}</span>
+              <span class="race-tag">{{$t('results.official')}}</span>
+            </div> -->
             <div class="race-card-action">
-              <a :href="item.link" class="btn button-primary" target="_blank">
-                View Details <span class="race-details-arrow">→</span>
+              <a :href="item.link" class="btn button-primary" target="_blank" rel="noopener noreferrer">
+                {{$t('results.viewDetails')}} <span class="race-details-arrow">→</span>
               </a>
             </div>
           </div>
@@ -38,19 +38,19 @@
 
 <script>
 import axios from 'axios';
-import GalleryPage from './GalleryPage.vue';
+import GalleryPage from '../components/GalleryPage.vue';
 
 export default {
-  name: 'InscriptionsPage',
+  name: 'ResultsPage',
   components: { GalleryPage },
   setup() {
     const fetchPage = async (page) => {
       try {
-        const response = await axios.get(`http://127.0.0.1:5000/api/inscriptions`, {
+        const response = await axios.get(`http://127.0.0.1:5000/api/results`, {
           params: { page },
         });
         return {
-          items: response.data.inscriptions,
+          items: response.data.results,
           totalPages: response.data.total_pages
         };
       } catch (error) {
@@ -60,12 +60,12 @@ export default {
     };
     const searchApi = async (query) => {
       try {
-        const response = await axios.get(`http://127.0.0.1:5000/api/inscriptions/search`, {
-          params: { title: query },
+        const response = await axios.get(`http://127.0.0.1:5000/api/results/search`, {
+          params: { title: query }
         });
-        return response.data.inscriptions;
+        return response.data.results;
       } catch (error) {
-        console.error('Error searching races:', error);
+        console.error('Error fetching search results:', error);
         return [];
       }
     };
@@ -75,5 +75,5 @@ export default {
 </script>
 
 <style scoped>
-@import '../styles/gallery-card.css';
+@import '../assets/styles/gallery-card.css';
 </style>

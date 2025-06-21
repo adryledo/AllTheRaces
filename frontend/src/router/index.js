@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import LandingPage from '@/components/LandingPage.vue';
-import InscriptionsPage from '@/components/InscriptionsPage.vue';
-import ResultsPage from '@/components/ResultsPage.vue';
+import LandingPage from '@/pages/LandingPage.vue';
+import InscriptionsPage from '@/pages/InscriptionsPage.vue';
+import ResultsPage from '@/pages/ResultsPage.vue';
 
 const routes = [
   {

@@ -1,0 +1,33 @@
+{
+  "app": {
+    "home": "Home",
+    "inscriptions": "Inscriptions",
+    "results": "Results",
+    "allTheRaces": "AllTheRaces",
+    "loading": "Loading..."
+  },
+  "landing": {
+    "welcome": "Welcome to AllTheRaces",
+    "inscriptions": "Inscriptions",
+    "results": "Results"
+  },
+  "inscriptions": {
+    "title": "Inscriptions",
+    "searchPlaceholder": "Search races by name...",
+    "roadRace": "Road Race",
+    "popular": "Popular",
+    "viewDetails": "View Details"
+  },
+  "results": {
+    "title": "Results",
+    "searchPlaceholder": "Search results by name...",
+    "result": "Result",
+    "official": "Official",
+    "viewDetails": "View Details"
+  },
+  "search": {
+    "placeholder": "Search...",
+    "search": "Search",
+    "clear": "Clear"
+  }
+}
