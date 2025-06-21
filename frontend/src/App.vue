@@ -2,14 +2,13 @@
     <div>
         <nav class="navbar navbar-expand-lg navbar-light bg-light">
             <router-link class="navbar-brand" to="/">{{$t('app.allTheRaces')}}</router-link>
-            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <button class="navbar-toggler" type="button" @click="isNavCollapsed = !isNavCollapsed" :aria-expanded="isNavCollapsed ? 'true' : 'false'" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="collapse navbar-collapse" :class="{ show: isNavCollapsed }" id="navbarNav">
                 <ul class="navbar-nav">
-                    <li class="nav-item"><router-link class="nav-link" to="/">{{$t('app.home')}}</router-link></li>
-                    <li class="nav-item"><router-link class="nav-link" to="/inscriptions">{{$t('app.inscriptions')}}</router-link></li>
-                    <li class="nav-item"><router-link class="nav-link" to="/results">{{$t('app.results')}}</router-link></li>
+                    <li class="nav-item"><router-link class="nav-link" to="/inscriptions" @click="isNavCollapsed = false">{{$t('app.inscriptions')}}</router-link></li>
+                    <li class="nav-item"><router-link class="nav-link" to="/results" @click="isNavCollapsed = false">{{$t('app.results')}}</router-link></li>
                 </ul>
                 <div class="ms-auto d-flex align-items-center">
                   <select v-model="$i18n.locale" class="form-select form-select-sm ms-3" style="width: auto;">
@@ -40,10 +39,13 @@
 import { useI18n } from 'vue-i18n';
 export default {
     name: "App",
+    data() {
+      return {
+        isNavCollapsed: false
+      };
+    },
     setup() {
       useI18n();
     }
 };
 </script>
-
-<!-- TODO Fix navbar. It does not expand on mobile devices -->
