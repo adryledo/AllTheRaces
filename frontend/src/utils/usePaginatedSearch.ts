@@ -9,9 +9,11 @@ import { ref, computed } from 'vue';
  * @param {string} options.queryKey - key for v-model (e.g. 'searchQuery')
  * @returns {Object}
  */
+type ItemWithTitle = { title: string; [key: string]: any };
+
 export default function usePaginatedSearch({ fetchPage, searchApi, itemsPerPage = 9 }) {
-  const allItems = ref([]);
-  const filteredItems = ref([]);
+  const allItems = ref<ItemWithTitle[]>([]);
+  const filteredItems = ref<ItemWithTitle[]>([]);
   const searchQuery = ref('');
   const currentPage = ref(1);
   const serverPage = ref(1);
