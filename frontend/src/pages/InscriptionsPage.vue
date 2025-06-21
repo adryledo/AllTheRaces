@@ -20,10 +20,10 @@
                 <div class="race-location"><span class="race-location-icon">📍</span> {{ item.region }}</div>
               </div>
             </div>
-            <div class="race-tags">
+            <!-- <div class="race-tags">
               <span class="race-tag">{{$t('inscriptions.roadRace')}}</span>
               <span class="race-tag">{{$t('inscriptions.popular')}}</span>
-            </div>
+            </div> -->
             <div class="race-card-action">
               <a :href="item.link" class="btn button-primary" target="_blank">
                 {{$t('inscriptions.viewDetails')}} <span class="race-details-arrow">→</span>
@@ -75,5 +75,5 @@ export default {
 </script>
 
 <style scoped>
-@import '../styles/gallery-card.css';
+@import '../assets/styles/gallery-card.css';
 </style>

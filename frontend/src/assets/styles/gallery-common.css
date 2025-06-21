@@ -24,7 +24,7 @@
 }
 
 .gallery-hero {
-  background: linear-gradient(120deg, var(--background) 10%, var(--primary-transparent) 90%), url('../assets/pexels-markusspiske-3905827.jpg');
+  background: linear-gradient(120deg, var(--background) 10%, var(--primary-transparent) 90%), url('../images/pexels-markusspiske-3905827.jpg');
   background-size: cover;
   background-position: center;
   padding: 3rem 0 2rem 0;
@@ -100,7 +100,7 @@
   gap: 0.5rem;
   transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
 }
-.button-primary:hover, .button-primary:focus {
+.button-primary:hover {
   background: var(--primary-hover);
   color: var(--card-bg);
   box-shadow: var(--card-shadow-strong);
