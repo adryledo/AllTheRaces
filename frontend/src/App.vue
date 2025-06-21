@@ -11,10 +11,7 @@
                     <li class="nav-item"><router-link class="nav-link" to="/results" @click="isNavCollapsed = false">{{$t('app.results')}}</router-link></li>
                 </ul>
                 <div class="ms-auto d-flex align-items-center">
-                  <select v-model="$i18n.locale" class="form-select form-select-sm ms-3" style="width: auto;">
-                    <option value="en">EN</option><!--  TODO: Add flag icons -->
-                    <option value="es">ES</option>
-                  </select>
+                  <LanguageSelector />
                 </div>
             </div>
         </nav>
@@ -37,8 +34,10 @@
 
 <script>
 import { useI18n } from 'vue-i18n';
+import LanguageSelector from './components/LanguageSelector.vue';
 export default {
     name: "App",
+    components: { LanguageSelector },
     data() {
       return {
         isNavCollapsed: false
