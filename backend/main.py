@@ -1,11 +1,13 @@
-import os
-import unicodedata
-from race_result import RaceResult
-from race import Race
 from flask import Flask, render_template, request
 from flask_cors import CORS
 from flask_paginate import get_page_parameter
+from race import Race
 from race_importer import import_races, import_results
+from race_result import RaceResult
+import os
+import threading
+import time
+import unicodedata
 
 if os.environ.get('FLASK_ENV') == 'production':
     # app = Flask(__name__, static_folder="dist/assets", template_folder="dist")
@@ -18,6 +20,16 @@ CORS(app, resources={r"/api/*": {"origins": "http://127.0.0.1:3000"}})
 
 inscriptions: list[Race] = import_races()
 results: list[RaceResult] = import_results()
+
+def refresh_data_periodically():
+    global inscriptions, results
+    while True:
+        time.sleep(21600)  # 6 hours in seconds
+        inscriptions = import_races()
+        results = import_results()
+
+refresh_thread = threading.Thread(target=refresh_data_periodically, daemon=True)
+refresh_thread.start()
 
 @app.route('/')
 def home():
