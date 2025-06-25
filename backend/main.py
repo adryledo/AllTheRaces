@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request
+from flask import Flask, request
 from flask_cors import CORS
 from flask_paginate import get_page_parameter
 from race import Race
@@ -8,14 +8,18 @@ import os
 import threading
 import time
 import unicodedata
+import json
 
-if os.environ.get('FLASK_ENV') == 'production':
-    # app = Flask(__name__, static_folder="dist/assets", template_folder="dist")
-    app = Flask(__name__, static_folder="../frontend/dist/assets", template_folder="../frontend/dist")
-else:
-    app = Flask(__name__, template_folder='./templates')
+flask_env = os.environ.get('FLASK_ENV', 'development')
 
-CORS(app, resources={r"/api/*": {"origins": "http://127.0.0.1:3000"}})
+app = Flask(__name__, static_folder=None, template_folder=None)
+
+# Determine config file based on environment
+with open(f"config/config.{flask_env}.json") as config_file:
+    config = json.load(config_file)
+
+CORS_ORIGINS = config.get("CORS_ORIGINS", "http://127.0.0.1:3000")
+CORS(app, resources={r"/api/*": {"origins": CORS_ORIGINS}})
 
 
 inscriptions: list[Race] = import_races()
@@ -30,10 +34,6 @@ def refresh_data_periodically():
 
 refresh_thread = threading.Thread(target=refresh_data_periodically, daemon=True)
 refresh_thread.start()
-
-@app.route('/')
-def home():
-    return render_template('index.html')
 
 
 @app.route('/api/inscriptions')

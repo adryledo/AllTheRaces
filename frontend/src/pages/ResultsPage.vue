@@ -40,13 +40,15 @@
 import axios from 'axios';
 import GalleryPage from '../components/GalleryPage.vue';
 
+const baseURL = import.meta.env.VITE_BACKEND_URL;
+
 export default {
   name: 'ResultsPage',
   components: { GalleryPage },
   setup() {
     const fetchPage = async (page) => {
       try {
-        const response = await axios.get(`http://127.0.0.1:5000/api/results`, {
+        const response = await axios.get(`${baseURL}/api/results`, {
           params: { page },
         });
         return {
@@ -60,7 +62,7 @@ export default {
     };
     const searchApi = async (query) => {
       try {
-        const response = await axios.get(`http://127.0.0.1:5000/api/results/search`, {
+        const response = await axios.get(`${baseURL}/api/results/search`, {
           params: { title: query }
         });
         return response.data.results;
