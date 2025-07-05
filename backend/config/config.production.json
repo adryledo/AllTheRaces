@@ -1,3 +1,9 @@
 {
-  "CORS_ORIGINS": "https://purple-plant-0eeb99203.1.azurestaticapps.net"
+  "CORS_ORIGINS": [
+    "https://purple-plant-0eeb99203.1.azurestaticapps.net",
+    "https://www.alltheraces.com",
+    "https://alltheraces.com",
+    "https://www.alltheraces.es",
+    "https://alltheraces.es"
+  ]
 }

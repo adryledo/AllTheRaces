@@ -6,12 +6,13 @@ name: Docker
 # documentation.
 
 on:
-  schedule:
-    - cron: '44 0 * * *'
-  push:
-    branches: [ "main" ]
-    # Publish semver tags as releases.
-    tags: [ 'v*.*.*' ]
+  # Allow manual trigger 
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to run workflow on'
+        required: false
+        default: 'main'
 
 env:
   # Use docker.io for Docker Hub if empty

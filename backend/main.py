@@ -15,7 +15,9 @@ flask_env = os.environ.get('FLASK_ENV', 'development')
 app = Flask(__name__, static_folder=None, template_folder=None)
 
 # Determine config file based on environment
-with open(f"config/config.{flask_env}.json") as config_file:
+config_dir = os.path.join(os.path.dirname(__file__), "config")
+config_path = os.path.join(config_dir, f"config.{flask_env}.json")
+with open(config_path) as config_file:
     config = json.load(config_file)
 
 CORS_ORIGINS = config.get("CORS_ORIGINS", "http://127.0.0.1:3000")
