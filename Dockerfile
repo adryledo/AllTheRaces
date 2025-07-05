@@ -32,5 +32,12 @@ EXPOSE 5000
 # Set environment variable for Flask
 ENV FLASK_APP=main.py
 
-# Command to run the Flask app
-CMD ["flask", "run", "--host=0.0.0.0"]
+# Command to run the Flask app in development mode
+# CMD ["flask", "run", "--host=0.0.0.0"]
+
+# Command to run the Flask app with Gunicorn for production
+CMD ["gunicorn", "-w", "1", "-b", "0.0.0.0:5000", "main:app"]
+
+# -w 4 means 4 worker processes (adjust as needed).
+# -b 0.0.0.0:5000 binds to all interfaces on port 5000.
+# main:app refers to the app object in main.py.
