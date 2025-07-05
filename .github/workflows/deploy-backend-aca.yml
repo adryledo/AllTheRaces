@@ -37,6 +37,9 @@ jobs:
           tenant-id: ${{ secrets.ALLTHERACESBACKEND_AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.ALLTHERACESBACKEND_AZURE_SUBSCRIPTION_ID }}
 
+      - name: Set image name lowercase
+        run: echo "IMAGE_NAME_LOWER=$(echo '${{ env.IMAGE_NAME }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
       - name: Build and push container image to registry
         uses: azure/container-apps-deploy-action@v2
         with:
@@ -47,4 +50,4 @@ jobs:
           registryPassword: ${{ secrets.GITHUB_TOKEN }}
           containerAppName: alltheraces-backend
           resourceGroup: production
-          imageToBuild: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          imageToBuild: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME_LOWER }}:${{ github.sha }}
