@@ -12,45 +12,55 @@ class CcnorteScrapper(IScrapper):
     headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
 
     def get_races(self, maxRaces: Optional[int] = None) -> list[Race]:
-        url = f"{self.baseUrl}/evento"
-        races = list[Race]()
-        page = 1
+        # Define sports and their filter URLs from sitios.md
+        sports = [
+            {"name": "Atletismo", "filter": 1},
+            {"name": "Natación", "filter": 4},
+            {"name": "BTT", "filter": 25},
+            {"name": "Andaina", "filter": 7},
+            {"name": "Obstáculos", "filter": 11},
+            {"name": "Trail Running", "filter": 9},
+            {"name": "Otros", "filter": 27},
+            {"name": "Triatlón - Duatlón", "filter": 3},
+        ]
+        races = []
+        for sport in sports:
+            sport_name = sport["name"]
+            filter_id = sport["filter"]
+            page = 1
+            while True:
+                next_sport = False
+                url = f"{self.baseUrl}/evento/index/dp/{filter_id}/page/{page}"
+                response = requests.get(url, headers=self.headers)
+                soup = BeautifulSoup(response.text, 'html.parser')
+                race_elements = soup.find_all('article', class_='evento-sumary')
+                if not race_elements:
+                    break
+                for race_element in race_elements:
+                    race_title = race_element.find('span', itemprop='name').text.strip()
+                    race_date = race_element.find('span', itemprop='startDate')['content']
+                    race_link = race_element.find('a', itemprop='url')['href']
+                    if not race_link.startswith('http'):
+                        race_link = self.baseUrl + race_link
+                    race_region = race_element.find('span', itemprop='addressRegion').text
 
-        while True:
-            response = requests.get(f"{url}/index/page/{page}", headers=self.headers)
-            soup = BeautifulSoup(response.text, 'html.parser')
-            # Find the race elements in the HTML
-            race_elements = soup.find_all('article', class_='evento-sumary')
-
-            if not race_elements:
-                break
-
-            for race_element in race_elements:
-                race_title = race_element.find('span', itemprop='name').text.strip()
-                race_date = race_element.find('span', itemprop='startDate')['content']
-                race_link = race_element.find('a', itemprop='url')['href']
-                if not race_link.startswith('http'):
-                    race_link = self.baseUrl + race_link
-                race_region = race_element.find('span', itemprop='addressRegion').text
-
-                race = Race(
-                    title = race_title,
-                    region = race_region,
-                    date = race_date,
-                    link = race_link,
-                    sport = 'Unknown'
-                )
-
-                if race in races:
-                    return races
-                
-                races.append(race)
-
-                if maxRaces and len(races) >= maxRaces:
-                    return races
-
-            page += 1
-
+                    race = Race(
+                        title = race_title,
+                        region = race_region,
+                        date = race_date,
+                        link = race_link,
+                        sport = sport_name
+                    )
+                    if race in races:
+                        next_sport = True
+                        break
+                    races.append(race)
+                    if maxRaces and len(races) >= maxRaces:
+                        return races
+                    
+                if next_sport:
+                    break
+                page += 1
         return races
 
 

@@ -27,8 +27,25 @@ class Crono4SportsScrapper(IScrapper):
                 response = requests.get(f"{url}?page={page}", headers=self.headers)
                 soup = BeautifulSoup(response.text, 'html.parser')
                 # Find all event links in div.pricing-title > h5 > a
-                for div in soup.find_all('div', class_='pricing-title'):
-                    h5 = div.find('h5')
+                # Instead of iterating pricing_titles, iterate over each framed-box-wrap to get date and title together
+                for box in soup.find_all('div', class_='framed-box-wrap'):
+                    # Get date from div.dia (strip day name)
+                    date_from_listing = None
+                    dia_div = box.find('div', class_='dia')
+                    if dia_div:
+                        date_text = dia_div.get_text(separator=' ', strip=True)
+                        import re
+                        m = re.search(r'(\d{2}/\d{2}/\d{4})', date_text)
+                        if m:
+                            try:
+                                date_from_listing = datetime.strptime(m.group(1), "%d/%m/%Y").strftime("%Y-%m-%d")
+                            except Exception:
+                                date_from_listing = m.group(1)
+                    # Get event title and link from div.pricing-title > h5 > a
+                    pricing_title = box.find('div', class_='pricing-title')
+                    if not pricing_title:
+                        continue
+                    h5 = pricing_title.find('h5')
                     if not h5:
                         continue
                     a = h5.find('a', href=True)
@@ -53,7 +70,8 @@ class Crono4SportsScrapper(IScrapper):
                                 race_title = h1_content
                     # Region and Date: div.pricing-text-list, look for strong next to 'Población:' and 'Fecha:'
                     region = None
-                    date = None #TODO Initialize with value from /eventos page
+                    # Initialize date with value from /eventos page (listing)
+                    date = date_from_listing
                     for item in event_soup.find_all('div', class_='pricing-text-list'):
                         ul = item.find('ul', class_='list1')
                         if not ul:
@@ -66,13 +84,17 @@ class Crono4SportsScrapper(IScrapper):
                                     region = strong.get_text(strip=True)
                             if 'Fecha:' in text:
                                 strong = li.find('strong')
-                                if strong:
-                                    date = strong.get_text(strip=True)
-                                    # Convert dd/mm/yyyy to yyyy-mm-dd if possible, no regex needed
-                                    try:
-                                        date = datetime.strptime(date, "%d/%m/%Y").strftime("%Y-%m-%d")
-                                    except Exception:
-                                        pass
+                                strong_val = strong.get_text(strip=True) if strong else None
+                                if strong and strong_val:
+                                    # Check if strong_val is a date in dd/mm/yyyy format
+                                    import re
+                                    if re.match(r'^\d{2}/\d{2}/\d{4}$', strong_val) and strong_val != date:
+                                        date = strong_val
+                                        # Convert dd/mm/yyyy to yyyy-mm-dd if possible, no regex needed
+                                        try:
+                                            date = datetime.strptime(date, "%d/%m/%Y").strftime("%Y-%m-%d")
+                                        except Exception:
+                                            pass
                     race = Race(
                         title=race_title,
                         region=region,
@@ -86,7 +108,7 @@ class Crono4SportsScrapper(IScrapper):
                     if maxRaces and len(races) >= maxRaces:
                         return races
                 # Check if there are more pages (simple heuristic: if no events found, break)
-                if not soup.find_all('div', class_='pricing-title'):
+                if not soup.find_all('div', class_='framed-box-wrap'):
                     break
                 page += 1
         return races
