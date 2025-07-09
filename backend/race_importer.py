@@ -1,10 +1,11 @@
-from i_scrapper import IScrapper
 from ccnorte_scrapper import CcnorteScrapper
+from crono4sports_scrapper import Crono4SportsScrapper
+from i_scrapper import IScrapper
+from race import Race
 from race_result import RaceResult
 from sportmaniacs_scrapper import SportmaniacsScrapper
-from race import Race
 
-scrappers: list[IScrapper] = [CcnorteScrapper(), SportmaniacsScrapper()]
+scrappers: list[IScrapper] = [CcnorteScrapper(), SportmaniacsScrapper(), Crono4SportsScrapper()]
 
 def import_races() -> list[Race]:
     races: list[Race] = []

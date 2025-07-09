@@ -1,0 +1,144 @@
+from bs4 import BeautifulSoup, Tag
+from datetime import datetime
+from i_scrapper import IScrapper
+from race import Race
+from race_result import RaceResult
+from typing import Optional
+import requests
+
+class Crono4SportsScrapper(IScrapper):
+    baseUrl = "https://www.crono4sports.es"
+    headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
+
+    def get_races(self, maxRaces: Optional[int] = None) -> list[Race]:
+        sports = [
+            {"name": "Running/OCR", "url": f"{self.baseUrl}/eventos/1/"},
+            {"name": "Natación", "url": f"{self.baseUrl}/eventos/2/"},
+            {"name": "Ciclismo", "url": f"{self.baseUrl}/eventos/4/"},
+            {"name": "Triatlón-Duatlón", "url": f"{self.baseUrl}/eventos/5/"},
+            {"name": "Paddle Surf", "url": f"{self.baseUrl}/eventos/6/"}
+        ]
+        races = []
+        for sport in sports:
+            sport_name = sport["name"]
+            url = sport["url"]
+            page = 1
+            while True:
+                response = requests.get(f"{url}?page={page}", headers=self.headers)
+                soup = BeautifulSoup(response.text, 'html.parser')
+                # Find all event links in div.pricing-title > h5 > a
+                for div in soup.find_all('div', class_='pricing-title'):
+                    h5 = div.find('h5')
+                    if not h5:
+                        continue
+                    a = h5.find('a', href=True)
+                    if not a:
+                        continue
+                    href = a['href']
+                    if not (href.startswith(f"{self.baseUrl}/info/") or href.startswith(f"{self.baseUrl}/info_fusion.php?Evento=")):
+                        continue
+                    event_link = href if href.startswith('http') else self.baseUrl + href
+                    race_title = a.text.strip()
+                    # Fetch event detail page
+                    event_resp = requests.get(event_link, headers=self.headers)
+                    event_soup = BeautifulSoup(event_resp.text, 'html.parser')
+                    # Title: div.title > h1
+                    title_tag = event_soup.find('div', class_='title')
+                    if title_tag:
+                        h1 = title_tag.find('h1')
+                        # Overwrite race_title only if h1 content is not None or not empty
+                        if h1:
+                            h1_content = h1.text.strip() if isinstance(h1, Tag) and hasattr(h1, 'text') else (h1.strip() if isinstance(h1, str) else None)
+                            if h1_content:
+                                race_title = h1_content
+                    # Region and Date: div.pricing-text-list, look for strong next to 'Población:' and 'Fecha:'
+                    region = None
+                    date = None #TODO Initialize with value from /eventos page
+                    for item in event_soup.find_all('div', class_='pricing-text-list'):
+                        ul = item.find('ul', class_='list1')
+                        if not ul:
+                            continue
+                        for li in ul.find_all('li'):
+                            text = li.get_text(strip=True)
+                            if 'Población:' in text:
+                                strong = li.find('strong')
+                                if strong:
+                                    region = strong.get_text(strip=True)
+                            if 'Fecha:' in text:
+                                strong = li.find('strong')
+                                if strong:
+                                    date = strong.get_text(strip=True)
+                                    # Convert dd/mm/yyyy to yyyy-mm-dd if possible, no regex needed
+                                    try:
+                                        date = datetime.strptime(date, "%d/%m/%Y").strftime("%Y-%m-%d")
+                                    except Exception:
+                                        pass
+                    race = Race(
+                        title=race_title,
+                        region=region,
+                        date=date,
+                        link=event_link,
+                        sport=sport_name
+                    )
+                    if race in races:
+                        return races
+                    races.append(race)
+                    if maxRaces and len(races) >= maxRaces:
+                        return races
+                # Check if there are more pages (simple heuristic: if no events found, break)
+                if not soup.find_all('div', class_='pricing-title'):
+                    break
+                page += 1
+        return races
+
+    def get_results(self, maxRaces: Optional[int] = None) -> list[RaceResult]:
+        url = f"{self.baseUrl}/resultados.php"
+        results = []
+        response = requests.get(url, headers=self.headers)
+        soup = BeautifulSoup(response.text, 'html.parser')
+        # Each result is inside div.framed-box-wrap
+        for box in soup.find_all('div', class_='framed-box-wrap'):
+            # Get date from div.dia
+            date = None
+            dia_div = box.find('div', class_='dia')
+            if dia_div:
+                date_text = dia_div.get_text(separator=' ', strip=True)
+                import re
+                m = re.search(r'(\d{2}/\d{2}/\d{4})', date_text)
+                if m:
+                    # Convert dd/mm/yyyy to yyyy-mm-dd
+                    try:
+                        date_obj = datetime.strptime(m.group(1), "%d/%m/%Y")
+                        date = date_obj.strftime("%Y-%m-%d")
+                    except Exception:
+                        date = m.group(1)
+            # Get title from div.pricing-title > h5 > a
+            title = None
+            pricing_title = box.find('div', class_='pricing-title')
+            if pricing_title:
+                h5 = pricing_title.find('h5')
+                if h5:
+                    a = h5.find('a', href=True)
+                    if a:
+                        title = a.get_text(strip=True)
+            # Get link from div.pricing-text-list > a with 'Clasificaciones'
+            link = None
+            pricing_text = box.find('div', class_='pricing-text-list')
+            if pricing_text:
+                for a in pricing_text.find_all('a', href=True):
+                    if 'Clasificaciones' in a.get_text():
+                        href = a['href']
+                        link = href if href.startswith('http') else self.baseUrl + href.lstrip('.')
+                        break
+            if title and date and link:
+                result = RaceResult(
+                    title=title,
+                    date=date,
+                    link=link
+                )
+                if result in results:
+                    return results
+                results.append(result)
+                if maxRaces and len(results) >= maxRaces:
+                    return results
+        return results

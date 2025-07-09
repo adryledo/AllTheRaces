@@ -38,6 +38,7 @@ class SportmaniacsScrapper(IScrapper):
                     region = race_region,
                     date = race_date,
                     link = race_link,
+                    sport = 'Unknown'
                 )
 
                 if race in races:
