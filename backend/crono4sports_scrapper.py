@@ -3,7 +3,9 @@ from datetime import datetime
 from i_scrapper import IScrapper
 from race import Race
 from race_result import RaceResult
+from region import Region
 from typing import Optional
+import re
 import requests
 
 class Crono4SportsScrapper(IScrapper):
@@ -11,6 +13,7 @@ class Crono4SportsScrapper(IScrapper):
     headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
 
     def get_races(self, maxRaces: Optional[int] = None) -> list[Race]:
+        # TODO Create sport class to unify sports handling and create a mapper for each scrapper
         sports = [
             {"name": "Running/OCR", "url": f"{self.baseUrl}/eventos/1/"},
             {"name": "Natación", "url": f"{self.baseUrl}/eventos/2/"},
@@ -34,7 +37,6 @@ class Crono4SportsScrapper(IScrapper):
                     dia_div = box.find('div', class_='dia')
                     if dia_div:
                         date_text = dia_div.get_text(separator=' ', strip=True)
-                        import re
                         m = re.search(r'(\d{2}/\d{2}/\d{4})', date_text)
                         if m:
                             try:
@@ -68,36 +70,52 @@ class Crono4SportsScrapper(IScrapper):
                             h1_content = h1.text.strip() if isinstance(h1, Tag) and hasattr(h1, 'text') else (h1.strip() if isinstance(h1, str) else None)
                             if h1_content:
                                 race_title = h1_content
-                    # Region and Date: div.pricing-text-list, look for strong next to 'Población:' and 'Fecha:'
+                    # City and Date: div.pricing-text-list, look for strong next to 'Población:' and 'Fecha:'
+                    city = None
                     region = None
                     # Initialize date with value from /eventos page (listing)
                     date = date_from_listing
-                    for item in event_soup.find_all('div', class_='pricing-text-list'):
-                        ul = item.find('ul', class_='list1')
-                        if not ul:
-                            continue
-                        for li in ul.find_all('li'):
-                            text = li.get_text(strip=True)
-                            if 'Población:' in text:
-                                strong = li.find('strong')
-                                if strong:
-                                    region = strong.get_text(strip=True)
-                            if 'Fecha:' in text:
-                                strong = li.find('strong')
-                                strong_val = strong.get_text(strip=True) if strong else None
-                                if strong and strong_val:
-                                    # Check if strong_val is a date in dd/mm/yyyy format
-                                    import re
-                                    if re.match(r'^\d{2}/\d{2}/\d{4}$', strong_val) and strong_val != date:
-                                        date = strong_val
-                                        # Convert dd/mm/yyyy to yyyy-mm-dd if possible, no regex needed
-                                        try:
-                                            date = datetime.strptime(date, "%d/%m/%Y").strftime("%Y-%m-%d")
-                                        except Exception:
-                                            pass
+                    if href.startswith(f"{self.baseUrl}/info_fusion.php?Evento="):
+                        # Look for <tr> with <strong>Población:</strong> in info_fusion.php pages
+                        for tr in event_soup.find_all('tr'):
+                            tds = tr.find_all('td')
+                            if len(tds) >= 3 and tds[1].find('strong') and 'Población:' in tds[1].get_text():
+                                city_region_text = tds[2].get_text(strip=True)
+                                # Split city and region if in format 'City (Region)'
+                                m = re.match(r'^(.*?)(?:\s*\((.*?)\))?$', city_region_text)
+                                if m:
+                                    city = m.group(1).strip()
+                                    region_name = m.group(2).strip() if m.group(2) else None
+                                    if region_name:
+                                        region = Region.from_similar_name(region_name, 'ES')
+                                break
+                    else:
+                        for item in event_soup.find_all('div', class_='pricing-text-list'):
+                            ul = item.find('ul', class_='list1')
+                            if not ul:
+                                continue
+                            for li in ul.find_all('li'):
+                                text = li.get_text(strip=True)
+                                if 'Población:' in text:
+                                    strong = li.find('strong')
+                                    if strong:
+                                        city = strong.get_text(strip=True)
+                                if 'Fecha:' in text:
+                                    strong = li.find('strong')
+                                    strong_val = strong.get_text(strip=True) if strong else None
+                                    if strong and strong_val:
+                                        # Check if strong_val is a date in dd/mm/yyyy format
+                                        if re.match(r'^\d{2}/\d{2}/\d{4}$', strong_val) and strong_val != date:
+                                            date = strong_val
+                                            # Convert dd/mm/yyyy to yyyy-mm-dd if possible, no regex needed
+                                            try:
+                                                date = datetime.strptime(date, "%d/%m/%Y").strftime("%Y-%m-%d")
+                                            except Exception:
+                                                pass
                     race = Race(
                         title=race_title,
                         region=region,
+                        city=city,
                         date=date,
                         link=event_link,
                         sport=sport_name
@@ -125,7 +143,6 @@ class Crono4SportsScrapper(IScrapper):
             dia_div = box.find('div', class_='dia')
             if dia_div:
                 date_text = dia_div.get_text(separator=' ', strip=True)
-                import re
                 m = re.search(r'(\d{2}/\d{2}/\d{4})', date_text)
                 if m:
                     # Convert dd/mm/yyyy to yyyy-mm-dd

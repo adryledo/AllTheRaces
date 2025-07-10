@@ -17,11 +17,12 @@
               </div>
               <div class="race-title-loc">
                 <div class="race-title">{{ item.title }}</div>
-                <div class="race-location"><span class="race-location-icon">📍</span> {{ item.region }}</div>
+                <div class="race-location"><span class="race-location-icon">📍</span> {{ item.city }}</div>
               </div>
             </div>
             <div class="race-tags">
-              <span class="race-tag">{{ item.sport }}</span>
+              <span v-if="item.sport" class="race-tag">{{ item.sport }}</span>
+              <span v-if="item.region && item.region.name" class="race-tag">{{ item.region.name }}</span>
             </div>
             <div class="race-card-action">
               <a :href="item.link" class="btn button-primary" target="_blank">

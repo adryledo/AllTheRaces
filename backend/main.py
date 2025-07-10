@@ -1,4 +1,4 @@
-from flask import Flask, request
+from flask import Flask, request, jsonify
 from flask_cors import CORS
 from flask_paginate import get_page_parameter
 from race import Race
@@ -37,6 +37,14 @@ def refresh_data_periodically():
 refresh_thread = threading.Thread(target=refresh_data_periodically, daemon=True)
 refresh_thread.start()
 
+def region_to_dict(region):
+    if region is None:
+        return None
+    return {
+        'regionId': region.regionId,
+        'name': region.name,
+        'country': region.country
+    }
 
 @app.route('/api/inscriptions')
 def api_inscriptions():
@@ -45,10 +53,10 @@ def api_inscriptions():
     offset = (page - 1) * per_page
     total = len(inscriptions)
     paginated_inscriptions = inscriptions[offset: offset + per_page]
-    
     # Serialize the races to JSON format
-    paginated_inscriptions = [race.__dict__ for race in paginated_inscriptions]
-    
+    paginated_inscriptions = [
+        {**race.__dict__, 'region': region_to_dict(race.region)} for race in paginated_inscriptions
+    ]
     return {
         'inscriptions': paginated_inscriptions,
         'page': page,
@@ -61,7 +69,10 @@ def api_inscriptions():
 @app.route('/api/inscriptions/search', methods=['GET'])
 def search_inscriptions():
     search_string = request.args.get('title', '').lower()
-    filtered_inscriptions = [race.__dict__ for race in inscriptions if search_string in unicodedata.normalize('NFKD', race.title).lower()]
+    filtered_inscriptions = [
+        {**race.__dict__, 'region': region_to_dict(race.region)}
+        for race in inscriptions if search_string in unicodedata.normalize('NFKD', race.title).lower()
+    ]
     return {'inscriptions': filtered_inscriptions}
 
 
@@ -72,10 +83,11 @@ def api_results():
     offset = (page - 1) * per_page
     total = len(results)
     paginated_results = results[offset: offset + per_page]
-    
     # Serialize the races to JSON format
-    paginated_results = [race.__dict__ for race in paginated_results]
-    
+    paginated_results = [
+        {**race.__dict__, 'region': region_to_dict(getattr(race, 'region', None))} if hasattr(race, 'region') and getattr(race, 'region', None) is not None else race.__dict__
+        for race in paginated_results
+    ]
     return {
         'results': paginated_results,
         'page': page,
@@ -88,7 +100,10 @@ def api_results():
 @app.route('/api/results/search', methods=['GET'])
 def search_results():
     search_string = request.args.get('title', '').lower()
-    filtered_results = [result.__dict__ for result in results if search_string in unicodedata.normalize('NFKD', result.title).lower()]
+    filtered_results = [
+        {**result.__dict__, 'region': region_to_dict(getattr(result, 'region', None))} if hasattr(result, 'region') and getattr(result, 'region', None) is not None else result.__dict__
+        for result in results if search_string in unicodedata.normalize('NFKD', result.title).lower()
+    ]
     return {'results': filtered_results}
 
 if __name__ == '__main__':

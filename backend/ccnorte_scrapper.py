@@ -1,10 +1,11 @@
-from typing import Optional
-import dateparser
-import requests
 from bs4 import BeautifulSoup
 from i_scrapper import IScrapper
 from race import Race
 from race_result import RaceResult
+from region import Region
+from typing import Optional
+import dateparser
+import requests
 
 class CcnorteScrapper(IScrapper):
 
@@ -12,7 +13,7 @@ class CcnorteScrapper(IScrapper):
     headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
 
     def get_races(self, maxRaces: Optional[int] = None) -> list[Race]:
-        # Define sports and their filter URLs from sitios.md
+        # TODO Create sport class to unify sports handling and create a mapper for each scrapper
         sports = [
             {"name": "Atletismo", "filter": 1},
             {"name": "Natación", "filter": 4},
@@ -42,11 +43,13 @@ class CcnorteScrapper(IScrapper):
                     race_link = race_element.find('a', itemprop='url')['href']
                     if not race_link.startswith('http'):
                         race_link = self.baseUrl + race_link
-                    race_region = race_element.find('span', itemprop='addressRegion').text
+                    race_region = race_element.find('span', itemprop='addressRegion').text.replace('(', '').replace(')', '')
+                    race_city = race_element.find('span', itemprop='addressLocality').text
 
                     race = Race(
                         title = race_title,
-                        region = race_region,
+                        region = Region.from_similar_name(race_region),
+                        city = race_city,
                         date = race_date,
                         link = race_link,
                         sport = sport_name
