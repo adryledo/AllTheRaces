@@ -1,4 +1,11 @@
+from dataclasses import dataclass
+
+@dataclass
 class RaceResult:
+    title: str
+    date: str
+    link: str
+
     def __init__(self, title, date, link):
         self.title = title
         self.date = date

@@ -3,6 +3,7 @@ from i_scrapper import IScrapper
 from race import Race
 from race_result import RaceResult
 from region import Region
+from sport import CcNorteSportEnum, Sport
 from typing import Optional
 import dateparser
 import requests
@@ -13,16 +14,16 @@ class CcnorteScrapper(IScrapper):
     headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
 
     def get_races(self, maxRaces: Optional[int] = None) -> list[Race]:
-        # TODO Create sport class to unify sports handling and create a mapper for each scrapper
+        
         sports = [
-            {"name": "Atletismo", "filter": 1},
-            {"name": "Natación", "filter": 4},
-            {"name": "BTT", "filter": 25},
-            {"name": "Andaina", "filter": 7},
-            {"name": "Obstáculos", "filter": 11},
-            {"name": "Trail Running", "filter": 9},
-            {"name": "Otros", "filter": 27},
-            {"name": "Triatlón - Duatlón", "filter": 3},
+            {"name": CcNorteSportEnum.ATLETISMO, "filter": 1},
+            {"name": CcNorteSportEnum.NATACION, "filter": 4},
+            {"name": CcNorteSportEnum.BTT, "filter": 25},
+            {"name": CcNorteSportEnum.ANDAINA, "filter": 7},
+            {"name": CcNorteSportEnum.OBSTACULOS, "filter": 11},
+            {"name": CcNorteSportEnum.TRAIL_RUNNING, "filter": 9},
+            {"name": CcNorteSportEnum.OTROS, "filter": 27},
+            {"name": CcNorteSportEnum.TRIATLON_DUATLON, "filter": 3},
         ]
         races = []
         for sport in sports:
@@ -52,7 +53,7 @@ class CcnorteScrapper(IScrapper):
                         city = race_city,
                         date = race_date,
                         link = race_link,
-                        sport = sport_name
+                        sport = self.get_sport_resolver().resolve(sport_name)
                     )
                     if race in races:
                         next_sport = True
@@ -116,3 +117,15 @@ class CcnorteScrapper(IScrapper):
 
         return results
 
+    @staticmethod
+    def get_sport_mapping():
+        return {
+            CcNorteSportEnum.ATLETISMO: Sport.RUNNING,
+            CcNorteSportEnum.NATACION: Sport.SWIMMING,
+            CcNorteSportEnum.BTT: Sport.CYCLING,
+            CcNorteSportEnum.ANDAINA: Sport.WALKING,
+            CcNorteSportEnum.OBSTACULOS: Sport.OCR,
+            CcNorteSportEnum.TRAIL_RUNNING: Sport.TRAIL_RUNNING,
+            CcNorteSportEnum.OTROS: Sport.UNKNOWN,
+            CcNorteSportEnum.TRIATLON_DUATLON: Sport.TRIATHLON_DUATHLON
+        }

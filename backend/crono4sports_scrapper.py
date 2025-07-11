@@ -1,5 +1,6 @@
 from bs4 import BeautifulSoup, Tag
 from datetime import datetime
+from sport import Crono4SportsSportEnum, Sport
 from i_scrapper import IScrapper
 from race import Race
 from race_result import RaceResult
@@ -13,18 +14,18 @@ class Crono4SportsScrapper(IScrapper):
     headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
 
     def get_races(self, maxRaces: Optional[int] = None) -> list[Race]:
-        # TODO Create sport class to unify sports handling and create a mapper for each scrapper
+        
         sports = [
-            {"name": "Running/OCR", "url": f"{self.baseUrl}/eventos/1/"},
-            {"name": "Natación", "url": f"{self.baseUrl}/eventos/2/"},
-            {"name": "Ciclismo", "url": f"{self.baseUrl}/eventos/4/"},
-            {"name": "Triatlón-Duatlón", "url": f"{self.baseUrl}/eventos/5/"},
-            {"name": "Paddle Surf", "url": f"{self.baseUrl}/eventos/6/"}
+            {"name": Crono4SportsSportEnum.RUNNING_OCR, "id": 1},
+            {"name": Crono4SportsSportEnum.NATACION, "id": 2},
+            {"name": Crono4SportsSportEnum.CICLISMO, "id": 4},
+            {"name": Crono4SportsSportEnum.TRIATLON_DUATLON, "id": 5},
+            {"name": Crono4SportsSportEnum.PADDLE_SURF, "id": 6}
         ]
         races = []
         for sport in sports:
             sport_name = sport["name"]
-            url = sport["url"]
+            url = f"{self.baseUrl}/eventos/{sport['id']}/"
             page = 1
             while True:
                 response = requests.get(f"{url}?page={page}", headers=self.headers)
@@ -118,7 +119,7 @@ class Crono4SportsScrapper(IScrapper):
                         city=city,
                         date=date,
                         link=event_link,
-                        sport=sport_name
+                        sport=self.get_sport_resolver().resolve(sport_name) # TODO If title contains OCR, use prefer
                     )
                     if race in races:
                         return races
@@ -181,3 +182,13 @@ class Crono4SportsScrapper(IScrapper):
                 if maxRaces and len(results) >= maxRaces:
                     return results
         return results
+    
+    @staticmethod
+    def get_sport_mapping():
+        return {
+            Crono4SportsSportEnum.RUNNING_OCR: [Sport.RUNNING, Sport.OCR],
+            Crono4SportsSportEnum.NATACION: Sport.SWIMMING,
+            Crono4SportsSportEnum.CICLISMO: Sport.CYCLING,
+            Crono4SportsSportEnum.TRIATLON_DUATLON: Sport.TRIATHLON_DUATHLON,
+            Crono4SportsSportEnum.PADDLE_SURF: Sport.PADDLE_SURF
+        }

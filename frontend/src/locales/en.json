@@ -29,5 +29,16 @@
     "placeholder": "Search...",
     "search": "Search",
     "clear": "Clear"
+  },
+  "sports": {
+    "0": "Unknown",
+    "1": "Running",
+    "2": "Swimming",
+    "3": "Cycling",
+    "4": "Hiking",
+    "5": "OCR",
+    "6": "Trail Running",
+    "7": "Triathlon - Duathlon",
+    "8": "Paddle Surf"
   }
 }

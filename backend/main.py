@@ -1,3 +1,4 @@
+from dataclasses import asdict
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from flask_paginate import get_page_parameter
@@ -55,7 +56,7 @@ def api_inscriptions():
     paginated_inscriptions = inscriptions[offset: offset + per_page]
     # Serialize the races to JSON format
     paginated_inscriptions = [
-        {**race.__dict__, 'region': region_to_dict(race.region)} for race in paginated_inscriptions
+        asdict(inscription) for inscription in paginated_inscriptions
     ]
     return {
         'inscriptions': paginated_inscriptions,
@@ -70,10 +71,10 @@ def api_inscriptions():
 def search_inscriptions():
     search_string = request.args.get('title', '').lower()
     filtered_inscriptions = [
-        {**race.__dict__, 'region': region_to_dict(race.region)}
-        for race in inscriptions if search_string in unicodedata.normalize('NFKD', race.title).lower()
+        race for race in inscriptions
+        if search_string in unicodedata.normalize('NFKD', race.title).lower()
     ]
-    return {'inscriptions': filtered_inscriptions}
+    return {'inscriptions': [asdict(inscription) for inscription in filtered_inscriptions]}
 
 
 @app.route('/api/results')
@@ -84,10 +85,7 @@ def api_results():
     total = len(results)
     paginated_results = results[offset: offset + per_page]
     # Serialize the races to JSON format
-    paginated_results = [
-        {**race.__dict__, 'region': region_to_dict(getattr(race, 'region', None))} if hasattr(race, 'region') and getattr(race, 'region', None) is not None else race.__dict__
-        for race in paginated_results
-    ]
+    paginated_results = [asdict(race) for race in paginated_results]
     return {
         'results': paginated_results,
         'page': page,
@@ -101,8 +99,8 @@ def api_results():
 def search_results():
     search_string = request.args.get('title', '').lower()
     filtered_results = [
-        {**result.__dict__, 'region': region_to_dict(getattr(result, 'region', None))} if hasattr(result, 'region') and getattr(result, 'region', None) is not None else result.__dict__
-        for result in results if search_string in unicodedata.normalize('NFKD', result.title).lower()
+        asdict(result) for result in results
+        if search_string in unicodedata.normalize('NFKD', result.title).lower()
     ]
     return {'results': filtered_results}
 

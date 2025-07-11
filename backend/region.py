@@ -1,6 +1,12 @@
+from dataclasses import dataclass
 import difflib
 
+@dataclass
 class Region:
+    regionId: str
+    name: str
+    country: str
+    
     _regions_by_country = {
         'ES': [
             ("ES-1", "A Coruna"),

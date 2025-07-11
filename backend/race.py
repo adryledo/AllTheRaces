@@ -1,8 +1,18 @@
-from typing import Optional
+from dataclasses import dataclass
 from region import Region
+from sport import Sport
+from typing import List, Optional
 
+@dataclass
 class Race:
-    def __init__(self, title, region: Optional[Region], city, date, link, sport):
+    title: str
+    region: Optional[Region]
+    city: str
+    date: str
+    link: str
+    sport: Optional[Sport | List[Sport]]
+    
+    def __init__(self, title, region: Optional[Region], city, date, link, sport: Optional[Sport | List[Sport]]):
         self.title = title
         self.region = region
         self.city = city
@@ -22,7 +32,7 @@ class Race:
         return False
 
     def __hash__(self):
-        return hash((self.title, self.region, self.city, self.date, self.link, self.sport))
+        return hash((self.title, self.region, self.city, self.date, self.sport))
 
     def __repr__(self):
         return f'''{__name__}(

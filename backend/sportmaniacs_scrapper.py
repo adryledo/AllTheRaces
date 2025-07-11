@@ -153,3 +153,7 @@ class SportmaniacsScrapper(IScrapper):
             page += 1
 
         return results
+
+    @staticmethod
+    def get_sport_mapping() -> dict:
+        return { }
