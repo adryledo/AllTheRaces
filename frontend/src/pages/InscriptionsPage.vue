@@ -12,18 +12,18 @@
           <div class="race-card-body">
             <div class="race-card-header">
               <div class="race-date-block">
-                <div class="race-date-month">{{ new Date(item.date).toLocaleString($i18n.locale, { month: 'short' }).toUpperCase() }}</div>
-                <div class="race-date-day">{{ new Date(item.date).getDate() }}</div>
+                <div class="race-date-month">{{ item.formattedDate.month }}</div>
+                <div class="race-date-day">{{ item.formattedDate.day }}</div>
               </div>
               <div class="race-title-loc">
                 <div class="race-title">{{ item.title }}</div>
-                <div class="race-location"><span class="race-location-icon">📍</span> {{ item.region }}</div>
+                <div class="race-location"><span class="race-location-icon">📍</span> {{ item.city }}</div>
               </div>
             </div>
-            <!-- <div class="race-tags">
-              <span class="race-tag">{{$t('inscriptions.roadRace')}}</span>
-              <span class="race-tag">{{$t('inscriptions.popular')}}</span>
-            </div> -->
+            <div class="race-tags">
+              <span v-for="sport in Array.isArray(item.sport) ? item.sport : [item.sport]" class="race-tag">{{ getSportLabel(sport) }}</span>
+              <span v-if="item.region && item.region.name" class="race-tag">{{ item.region.name }}</span>
+            </div>
             <div class="race-card-action">
               <a :href="item.link" class="btn button-primary" target="_blank">
                 {{$t('inscriptions.viewDetails')}} <span class="race-details-arrow">→</span>
@@ -39,6 +39,7 @@
 <script>
 import axios from 'axios';
 import GalleryPage from '../components/GalleryPage.vue';
+import { useI18n } from 'vue-i18n';
 
 const baseURL = import.meta.env.VITE_BACKEND_URL;
 
@@ -46,13 +47,18 @@ export default {
   name: 'InscriptionsPage',
   components: { GalleryPage },
   setup() {
+    const { locale } = useI18n();
+
     const fetchPage = async (page) => {
       try {
         const response = await axios.get(`${baseURL}/api/inscriptions`, {
           params: { page },
         });
         return {
-          items: response.data.inscriptions,
+          items: response.data.inscriptions.map (item => ({
+            ...item,
+            formattedDate: formatRaceDate(item.date, locale.value)
+          })),
           totalPages: response.data.total_pages
         };
       } catch (error) {
@@ -72,8 +78,26 @@ export default {
       }
     };
     return { fetchPage, searchApi };
+  },
+  methods: {
+    getSportLabel(sportCode) {
+      if (sportCode === null || sportCode === undefined) {
+        return this.$t('sports.0');
+      }
+
+      return this.$t(`sports.${sportCode}`) || this.$t('sports.0');
+    }
   }
 };
+
+const formatRaceDate = (date, locale) => {
+  const d = new Date(date)
+  return {
+    month: d.toLocaleString(locale, { month: 'short' }).toUpperCase(),
+    day: d.getDate()
+  }
+}
+
 </script>
 
 <style scoped>

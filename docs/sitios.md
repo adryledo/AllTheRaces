@@ -60,7 +60,7 @@ https://ccnorte.com/evento/index
 https://sportmaniacs.com/es/races
 
 - Filtros:
-    - Provincia: /search/a-coruna
+    - Provincia: /search/a-coruna . Para saber provincia, importar con este filtro
     - Nombre: /races/search/all/{nombreCarrera}
 
 ### Detalle carrera
@@ -119,6 +119,7 @@ https://www.carreirasgalegas.com/results
 ## [Crono4Sports](https://www.crono4sports.es/)
 ### Listado carreras
 https://www.crono4sports.es/
+- Listado: /eventos/{filtro} . Ejemplo: https://www.crono4sports.es/eventos/1/ para running y ocr
 - Búsqueda: /index.php?search={nombreCarrera}
 
 - Filtros: 

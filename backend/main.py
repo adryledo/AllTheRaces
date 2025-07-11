@@ -1,4 +1,5 @@
-from flask import Flask, request
+from dataclasses import asdict
+from flask import Flask, request, jsonify
 from flask_cors import CORS
 from flask_paginate import get_page_parameter
 from race import Race
@@ -37,6 +38,14 @@ def refresh_data_periodically():
 refresh_thread = threading.Thread(target=refresh_data_periodically, daemon=True)
 refresh_thread.start()
 
+def region_to_dict(region):
+    if region is None:
+        return None
+    return {
+        'regionId': region.regionId,
+        'name': region.name,
+        'country': region.country
+    }
 
 @app.route('/api/inscriptions')
 def api_inscriptions():
@@ -45,10 +54,10 @@ def api_inscriptions():
     offset = (page - 1) * per_page
     total = len(inscriptions)
     paginated_inscriptions = inscriptions[offset: offset + per_page]
-    
     # Serialize the races to JSON format
-    paginated_inscriptions = [race.__dict__ for race in paginated_inscriptions]
-    
+    paginated_inscriptions = [
+        asdict(inscription) for inscription in paginated_inscriptions
+    ]
     return {
         'inscriptions': paginated_inscriptions,
         'page': page,
@@ -61,8 +70,11 @@ def api_inscriptions():
 @app.route('/api/inscriptions/search', methods=['GET'])
 def search_inscriptions():
     search_string = request.args.get('title', '').lower()
-    filtered_inscriptions = [race.__dict__ for race in inscriptions if search_string in unicodedata.normalize('NFKD', race.title).lower()]
-    return {'inscriptions': filtered_inscriptions}
+    filtered_inscriptions = [
+        race for race in inscriptions
+        if search_string in unicodedata.normalize('NFKD', race.title).lower()
+    ]
+    return {'inscriptions': [asdict(inscription) for inscription in filtered_inscriptions]}
 
 
 @app.route('/api/results')
@@ -72,10 +84,8 @@ def api_results():
     offset = (page - 1) * per_page
     total = len(results)
     paginated_results = results[offset: offset + per_page]
-    
     # Serialize the races to JSON format
-    paginated_results = [race.__dict__ for race in paginated_results]
-    
+    paginated_results = [asdict(race) for race in paginated_results]
     return {
         'results': paginated_results,
         'page': page,
@@ -88,7 +98,10 @@ def api_results():
 @app.route('/api/results/search', methods=['GET'])
 def search_results():
     search_string = request.args.get('title', '').lower()
-    filtered_results = [result.__dict__ for result in results if search_string in unicodedata.normalize('NFKD', result.title).lower()]
+    filtered_results = [
+        asdict(result) for result in results
+        if search_string in unicodedata.normalize('NFKD', result.title).lower()
+    ]
     return {'results': filtered_results}
 
 if __name__ == '__main__':

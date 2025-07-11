@@ -1,26 +1,45 @@
+from dataclasses import dataclass
+from region import Region
+from sport import Sport
+from typing import List, Optional
+
+@dataclass
 class Race:
-    def __init__(self, title, region, date, link):
+    title: str
+    region: Optional[Region]
+    city: str
+    date: str
+    link: str
+    sport: Optional[Sport | List[Sport]]
+    
+    def __init__(self, title, region: Optional[Region], city, date, link, sport: Optional[Sport | List[Sport]]):
         self.title = title
         self.region = region
+        self.city = city
         self.date = date
         self.link = link
+        self.sport = sport
 
     def __eq__(self, other):
         if isinstance(other, Race):
             return (self.title == other.title
                 and self.region == other.region
+                and self.city == other.city
                 and self.date == other.date
                 # and self.link == other.link
+                and self.sport == other.sport
             )
         return False
 
     def __hash__(self):
-        return hash((self.title, self.region, self.date, self.link))
+        return hash((self.title, self.region, self.city, self.date, self.sport))
 
     def __repr__(self):
         return f'''{__name__}(
         \t title={self.title},
         \t region={self.region},
+        \t city={self.city},
         \t date={self.date},
-        \t link={self.link}
+        \t link={self.link},
+        \t sport={self.sport}
         )'''
