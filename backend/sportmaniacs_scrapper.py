@@ -96,7 +96,7 @@ class SportmaniacsScrapper(IScrapper):
                     if not race_link.startswith('http'):
                         race_link = self.baseUrl + race_link
                     # Do not import past races
-                    if (race_date and race_date < datetime.today()):
+                    if (race_date and race_date < datetime.today().replace(tzinfo=timezone.utc)):
                         next_province = True
                         break
                     race = Race(
