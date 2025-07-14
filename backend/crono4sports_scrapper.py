@@ -1,5 +1,5 @@
 from bs4 import BeautifulSoup, Tag
-from datetime import datetime
+from datetime import datetime, timezone
 from sport import Crono4SportsSportEnum, Sport
 from i_scrapper import IScrapper
 from race import Race
@@ -117,7 +117,7 @@ class Crono4SportsScrapper(IScrapper):
                         title=race_title,
                         region=region,
                         city=city,
-                        date=date,
+                        date=(datetime.fromisoformat(date) if date else datetime.min).replace(tzinfo=timezone.utc),
                         link=event_link,
                         sport=self.get_sport_resolver().resolve(sport_name) # TODO If title contains OCR, use prefer
                     )

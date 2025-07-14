@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 from i_scrapper import IScrapper
 from race import Race
@@ -24,6 +25,7 @@ class CcnorteScrapper(IScrapper):
             {"name": CcNorteSportEnum.TRAIL_RUNNING, "filter": 9},
             {"name": CcNorteSportEnum.OTROS, "filter": 27},
             {"name": CcNorteSportEnum.TRIATLON_DUATLON, "filter": 3},
+            {"name": CcNorteSportEnum.HIBRIDAS, "filter": 33}
         ]
         races = []
         for sport in sports:
@@ -40,7 +42,8 @@ class CcnorteScrapper(IScrapper):
                     break
                 for race_element in race_elements:
                     race_title = race_element.find('span', itemprop='name').text.strip()
-                    race_date = race_element.find('span', itemprop='startDate')['content']
+                    race_date_str = race_element.find('span', itemprop='startDate')['content']
+                    race_date = (datetime.fromisoformat(race_date_str) if race_date_str else datetime.min).replace(tzinfo=timezone.utc)
                     race_link = race_element.find('a', itemprop='url')['href']
                     if not race_link.startswith('http'):
                         race_link = self.baseUrl + race_link
@@ -127,5 +130,6 @@ class CcnorteScrapper(IScrapper):
             CcNorteSportEnum.OBSTACULOS: Sport.OCR,
             CcNorteSportEnum.TRAIL_RUNNING: Sport.TRAIL_RUNNING,
             CcNorteSportEnum.OTROS: Sport.UNKNOWN,
-            CcNorteSportEnum.TRIATLON_DUATLON: Sport.TRIATHLON_DUATHLON
+            CcNorteSportEnum.TRIATLON_DUATLON: Sport.TRIATHLON_DUATHLON,
+            CcNorteSportEnum.HIBRIDAS: Sport.HYBRID
         }
