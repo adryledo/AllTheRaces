@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import datetime
 from region import Region
 from sport import Sport
 from typing import List, Optional
@@ -8,11 +9,11 @@ class Race:
     title: str
     region: Optional[Region]
     city: str
-    date: str
+    date: datetime
     link: str
     sport: Optional[Sport | List[Sport]]
     
-    def __init__(self, title, region: Optional[Region], city, date, link, sport: Optional[Sport | List[Sport]]):
+    def __init__(self, title, region: Optional[Region], city, date: datetime, link, sport: Optional[Sport | List[Sport]]):
         self.title = title
         self.region = region
         self.city = city

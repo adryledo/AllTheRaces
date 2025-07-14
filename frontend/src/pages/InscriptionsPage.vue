@@ -71,7 +71,10 @@ export default {
         const response = await axios.get(`${baseURL}/api/inscriptions/search`, {
           params: { title: query },
         });
-        return response.data.inscriptions;
+        return response.data.inscriptions.map(item => ({
+          ...item,
+          formattedDate: formatRaceDate(item.date, locale.value)
+        }));
       } catch (error) {
         console.error('Error searching races:', error);
         return [];
