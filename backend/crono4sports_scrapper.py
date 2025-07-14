@@ -23,8 +23,7 @@ class Crono4SportsScrapper(IScrapper):
             {"name": Crono4SportsSportEnum.PADDLE_SURF, "id": 6}
         ]
         races = []
-        maxRacesBySport = maxRaces // len(sports) if maxRaces else None
-        for sportNumber, sport in enumerate(sports):
+        for sport in sports:
             sport_name = sport["name"]
             url = f"{self.baseUrl}/eventos/{sport['id']}/"
             page = 1
@@ -125,10 +124,6 @@ class Crono4SportsScrapper(IScrapper):
                     if race in races:
                         return races
                     races.append(race)
-
-                    if maxRacesBySport and len(races) >= maxRacesBySport * (sportNumber+1):
-                        break
-
                     if maxRaces and len(races) >= maxRaces:
                         return races
                 # Check if there are more pages (simple heuristic: if no events found, break)

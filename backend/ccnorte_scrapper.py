@@ -28,8 +28,7 @@ class CcnorteScrapper(IScrapper):
             {"name": CcNorteSportEnum.HIBRIDAS, "filter": 33}
         ]
         races = []
-        maxRacesBySport = maxRaces // len(sports) if maxRaces else None
-        for sportNumber, sport in enumerate(sports):
+        for sport in sports:
             sport_name = sport["name"]
             filter_id = sport["filter"]
             page = 1
@@ -63,10 +62,6 @@ class CcnorteScrapper(IScrapper):
                         next_sport = True
                         break
                     races.append(race)
-
-                    if maxRacesBySport and len(races) >= maxRacesBySport * (sportNumber+1):
-                        break
-
                     if maxRaces and len(races) >= maxRaces:
                         return races
                     
