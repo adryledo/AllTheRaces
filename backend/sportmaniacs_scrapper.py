@@ -1,5 +1,5 @@
 from bs4 import BeautifulSoup
-from datetime import datetime
+from datetime import datetime, timezone
 from i_scrapper import IScrapper
 from race import Race
 from race_result import RaceResult
@@ -16,7 +16,7 @@ class SportmaniacsScrapper(IScrapper):
         # List of Spanish provinces for filtering (can be expanded as needed)
         province_map = {
             "a-coruna": "ES-1",
-            "alava": "ES-2",
+            "araba-alava": "ES-2",
             "albacete": "ES-3",
             "alicante": "ES-4",
             "almeria": "ES-5",
@@ -73,6 +73,7 @@ class SportmaniacsScrapper(IScrapper):
         for province in provinces:
             page = 1
             while True:
+                next_province = False
                 url = f"{self.baseUrl}/{self.countryCode}/races/search/{province}?page={page}"
                 response = requests.get(url)
                 soup = BeautifulSoup(response.text, 'html.parser')
@@ -89,13 +90,15 @@ class SportmaniacsScrapper(IScrapper):
                     # Try to get city if available
                     city_spans = race_element.find('div', class_='text-muted u-fz-sm').find_all('span')
                     race_city = city_spans[-1].next_sibling.strip() if city_spans and city_spans[-1].next_sibling else None
-                    race_date = race_element.find('time')['datetime']
+                    race_date_str = race_element.find('time')['datetime']
+                    race_date = (datetime.fromisoformat(race_date_str) if race_date_str else datetime.min).replace(tzinfo=timezone.utc)
                     race_link = race_element.find('a', class_='card raceCard card--interactive')['href']
                     if not race_link.startswith('http'):
                         race_link = self.baseUrl + race_link
                     # Do not import past races
-                    if (race_date and datetime.fromisoformat(race_date) < datetime.today()):
-                        continue
+                    if (race_date and race_date < datetime.today()):
+                        next_province = True
+                        break
                     race = Race(
                         title = race_title,
                         region = race_region,
@@ -109,6 +112,9 @@ class SportmaniacsScrapper(IScrapper):
                     races.append(race)
                     if maxRaces and len(races) >= maxRaces:
                         return races
+                    
+                if next_province:
+                    break
                 page += 1
         return races
 

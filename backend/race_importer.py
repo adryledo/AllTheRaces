@@ -10,7 +10,7 @@ scrappers: list[IScrapper] = [CcnorteScrapper(), SportmaniacsScrapper(), Crono4S
 def import_races() -> list[Race]:
     races: list[Race] = []
     for scrapper in scrappers:
-        for race in scrapper.get_races(50):
+        for race in scrapper.get_races(500):
             races.append(race)
             print(race)
         print("\n")

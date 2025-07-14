@@ -10,6 +10,7 @@ class Sport(IntEnum):
     TRAIL_RUNNING = 6
     TRIATHLON_DUATHLON = 7
     PADDLE_SURF = 8
+    HYBRID = 9
 
 class CcNorteSportEnum(IntEnum):
     ATLETISMO = 1
@@ -20,6 +21,7 @@ class CcNorteSportEnum(IntEnum):
     TRAIL_RUNNING = 9
     OTROS = 27
     TRIATLON_DUATLON = 3
+    HIBRIDAS = 33
     
 class Crono4SportsSportEnum(IntEnum):
     RUNNING_OCR = 1
