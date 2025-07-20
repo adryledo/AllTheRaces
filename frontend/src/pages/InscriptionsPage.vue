@@ -66,10 +66,18 @@ export default {
         return { items: [], totalPages: 0 };
       }
     };
-    const searchApi = async (query) => {
+    const searchApi = async (query, regions = [], sports = []) => {
       try {
         const response = await axios.get(`${baseURL}/api/inscriptions/search`, {
-          params: { title: query },
+          params: {
+            title: query,
+            regions: Array.isArray(regions)
+              ? regions.map(region => typeof region === 'string' ? region : region.regionId).join(',')
+              : '',
+            sports: Array.isArray(sports)
+              ? sports.map(sport => typeof sport === 'number' ? sport : sport.sportId).join(',')
+              : ''
+          },
         });
         return response.data.inscriptions.map(item => ({
           ...item,

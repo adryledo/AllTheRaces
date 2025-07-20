@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue';
+import { Ref, ref, computed } from 'vue';
 
 /**
  * Generic composable for paginated search and filtering.
@@ -9,9 +9,37 @@ import { ref, computed } from 'vue';
  * @param {string} options.queryKey - key for v-model (e.g. 'searchQuery')
  * @returns {Object}
  */
-type ItemWithTitle = { title: string; [key: string]: any };
+type Region = {
+  regionId: string;
+  name: string;
+};
+type Sport = {
+  sportId: number;
+  name: string;
+};
+type ItemWithTitle = {
+  title: string;
+  region?: Region;
+  sport?: number;
+  [key: string]: any;
+};
 
-export default function usePaginatedSearch({ fetchPage, searchApi, itemsPerPage = 9 }) {
+export default function usePaginatedSearch(
+  {
+    fetchPage,
+    searchApi,
+    itemsPerPage = 9,
+    selectedRegions,
+    selectedSports
+  }: {
+    fetchPage: (page: number) => Promise<any>,
+    searchApi: (query: string, regions: Region[], sports: Sport[]) => Promise<ItemWithTitle[]>,
+    itemsPerPage?: number,
+    selectedRegions: Ref<Region[]>,
+    selectedSports: Ref<Sport[]>
+  }
+)
+{
   const allItems = ref<ItemWithTitle[]>([]);
   const filteredItems = ref<ItemWithTitle[]>([]);
   const searchQuery = ref('');
@@ -57,7 +85,11 @@ export default function usePaginatedSearch({ fetchPage, searchApi, itemsPerPage 
 
   const searchItems = async () => {
     try {
-      const items = await searchApi(searchQuery.value);
+      const items = await searchApi(
+        searchQuery.value,
+        selectedRegions.value,
+        selectedSports.value
+      );
       filteredItems.value = items;
       goToPage(1);
     } catch (error) {
@@ -72,13 +104,31 @@ export default function usePaginatedSearch({ fetchPage, searchApi, itemsPerPage 
 
   const resetFilter = () => {
     searchQuery.value = '';
+    selectedRegions.value = [];
+    selectedSports.value = [];
     filteredItems.value = [...allItems.value];
   };
 
   const filterAndPaginate = () => {
     const lowerCaseFilter = searchQuery.value.toLowerCase();
+    const hasRegionFilter = selectedRegions.value.length > 0;
+    const hasSportFilter = selectedSports.value.length > 0;
+    filteredItems.value = [...allItems.value];
+
+    if (hasRegionFilter) {
+      filteredItems.value = filteredItems.value.filter(item =>
+        item.region?.regionId && selectedRegions.value.map(r => r.regionId).includes(item.region.regionId)
+      );
+    }
+
+    if (hasSportFilter) {
+      filteredItems.value = filteredItems.value.filter(item =>
+        item.sport && selectedSports.value.map(s => s.sportId).includes(item.sport)
+      );
+    }
+
     if (lowerCaseFilter.length >= 3) {
-      filteredItems.value = allItems.value.filter(item =>
+      filteredItems.value = filteredItems.value.filter(item =>
         item.title
           .toLowerCase()
           .normalize('NFD')
@@ -89,10 +139,8 @@ export default function usePaginatedSearch({ fetchPage, searchApi, itemsPerPage 
               .replace(/\u0300-\u036f/g, '')
           )
       );
-    } else {
-      filteredItems.value = [...allItems.value];
-      return;
     }
+    
     goToPage(1);
   };
 
@@ -106,6 +154,8 @@ export default function usePaginatedSearch({ fetchPage, searchApi, itemsPerPage 
 
   return {
     searchQuery,
+    selectedRegions,
+    selectedSports,
     currentPage,
     serverPage,
     paginatedItems,
