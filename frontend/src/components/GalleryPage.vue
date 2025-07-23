@@ -11,6 +11,7 @@
         @clear="clearSearchBar"
         @input="filterAndPaginate"
         class="gallery-searchbar"
+        :disableFilters="disableFilters"
       />
     </div>
   </div>
@@ -43,7 +44,8 @@ const props = defineProps({
   searchPlaceholder: { type: String, default: 'Search...' },
   fetchPage: { type: Function, required: true },
   searchApi: { type: Function, required: true },
-  itemsPerPage: { type: Number, default: 9 }
+  itemsPerPage: { type: Number, default: 9 },
+  disableFilters: { type: Boolean, default: false }
 });
 
 const selectedRegions = ref([]);

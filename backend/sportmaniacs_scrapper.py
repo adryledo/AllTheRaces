@@ -105,7 +105,7 @@ class SportmaniacsScrapper(IScrapper):
                         city = race_city,
                         date = race_date,
                         link = race_link,
-                        sport = None # Not available from listing
+                        sport = self.get_sport_resolver().resolve(None) # Not available from listing
                     )
                     if race in races:
                         continue

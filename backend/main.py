@@ -86,7 +86,7 @@ def search_inscriptions():
     # convert sportIds to integers if they are not empty
     sportIds = [int(sportId) for sportId in sportIds if sportId.isdigit()]
 
-    if regionIds == [''] and sportIds == ['']:
+    if regionIds == [''] and (sportIds == [''] or sportIds == []):
         return api_inscriptions()
     
     filtered_inscriptions = inscriptions
@@ -96,7 +96,7 @@ def search_inscriptions():
             if inscription.region and inscription.region.regionId in regionIds
         ]
 
-    if sportIds != ['']:
+    if sportIds.__len__() > 0 and sportIds != ['']:
         filtered_inscriptions = [
             inscription for inscription in filtered_inscriptions
             if inscription.sport and is_sport_in_sport_list(inscription.sport, sportIds)

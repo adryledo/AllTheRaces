@@ -9,38 +9,40 @@
       :placeholder="computedPlaceholder"
     />
     
-    <MultiSelect
-      :options="filteredRegionOptions"
-      :modelValue="selectedRegions"
-      @update:modelValue="val => {
-        $emit('update:selectedRegions', val)
-        $emit('input');
-      }"
-      label="name"
-      track-by="regionId"
-      placeholder="Filter by region"
-      :filter="ignoreCaseAndAccentsFilter"
-      clearable
-      multiple
-      searchable
-    />
+    <template v-if="!disableFilters">
+      <MultiSelect
+        :options="filteredRegionOptions"
+        :modelValue="selectedRegions"
+        @update:modelValue="val => {
+          $emit('update:selectedRegions', val)
+          $emit('input');
+        }"
+        label="name"
+        track-by="regionId"
+        placeholder="Filter by region"
+        :filter="ignoreCaseAndAccentsFilter"
+        clearable
+        multiple
+        searchable
+      />
 
-    <MultiSelect
-      :options="sportOptions"
-      :modelValue="selectedSports"
-      @update:modelValue="val => {
-        $emit('update:selectedSports', val)
-        $emit('input');
-      }"
-      label="name"
-      track-by="sportId"
-      placeholder="Filter by sport"
-      :filter="ignoreCaseAndAccentsFilter"
-      clearable
-      multiple
-      searchable
-    />
-
+      <MultiSelect
+        :options="sportOptions"
+        :modelValue="selectedSports"
+        @update:modelValue="val => {
+          $emit('update:selectedSports', val)
+          $emit('input');
+        }"
+        label="name"
+        track-by="sportId"
+        placeholder="Filter by sport"
+        :filter="ignoreCaseAndAccentsFilter"
+        clearable
+        multiple
+        searchable
+        />
+    </template>
+    
     <div class="d-flex gap-2 mt-3">
       <button class="btn button-primary" @click="$emit('search')">{{$t('search.search')}}</button>
       <button class="btn button-primary" @click="$emit('clear')">{{$t('search.clear')}}</button>
@@ -76,6 +78,10 @@ export default {
     selectedSports: {
       type: Array,
       default: () => []
+    },
+    disableFilters: {
+      type: Boolean,
+      default: false
     }
   },
   setup() {

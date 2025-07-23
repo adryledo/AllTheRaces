@@ -8,7 +8,10 @@ class ScrapperSportResolver:
             raise TypeError("scrapper_type must be a subclass of IScrapper")
         self.mapping = scrapper_type.get_sport_mapping()
 
-    def resolve(self, label: str, prefer: Optional[str] = None) -> Union[Sport, List[Sport], None]:
+    def resolve(self, label: Optional[str] = None, prefer: Optional[str] = None) -> Union[Sport, List[Sport], None]:
+        
+        if label is None:
+            return Sport.UNKNOWN
         
         value = self.mapping.get(label)
 

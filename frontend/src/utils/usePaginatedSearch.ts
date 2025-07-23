@@ -90,6 +90,8 @@ export default function usePaginatedSearch(
         selectedRegions.value,
         selectedSports.value
       );
+      // Add to allItems if they are not already present
+      allItems.value = [...new Set([...allItems.value, ...items])];
       filteredItems.value = items;
       goToPage(1);
     } catch (error) {
@@ -122,9 +124,17 @@ export default function usePaginatedSearch(
     }
 
     if (hasSportFilter) {
-      filteredItems.value = filteredItems.value.filter(item =>
-        item.sport && selectedSports.value.map(s => s.sportId).includes(item.sport)
-      );
+      const selectedSportIds = selectedSports.value.map(s => s.sportId);
+      filteredItems.value = filteredItems.value.filter(item => {
+        if (item.sport == null) return false;
+        if (Array.isArray(item.sport)) {
+          // item.sport is an array, check if any sportId matches
+          return item.sport.some(sid => selectedSportIds.includes(sid));
+        } else {
+          // item.sport is a single number
+          return selectedSportIds.includes(item.sport);
+        }
+      });
     }
 
     if (lowerCaseFilter.length >= 3) {

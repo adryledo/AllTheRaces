@@ -5,6 +5,7 @@
     :fetchPage="fetchPage"
     :searchApi="searchApi"
     :itemsPerPage="9"
+    :disableFilters="true"
   >
     <template #item="{ item }">
       <div :key="item.id" class="race-card">
