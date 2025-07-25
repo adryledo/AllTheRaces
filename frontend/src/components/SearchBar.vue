@@ -11,36 +11,38 @@
     
     <template v-if="!disableFilters">
       <MultiSelect
-        :options="filteredRegionOptions"
+        :options="regionSearchResults"
         :modelValue="selectedRegions"
         @update:modelValue="val => {
           $emit('update:selectedRegions', val)
           $emit('input');
         }"
+        @search-change="searchRegionOptions"
+        :internal-search="false"
         label="name"
         track-by="regionId"
         placeholder="Filter by region"
-        :filter="ignoreCaseAndAccentsFilter"
+        :hide-selected="true"
         clearable
         multiple
-        searchable
       />
 
       <MultiSelect
-        :options="sportOptions"
+        :options="sportSearchResults"
         :modelValue="selectedSports"
         @update:modelValue="val => {
           $emit('update:selectedSports', val)
           $emit('input');
         }"
+        @search-change="searchSportOptions"
+        :internal-search="false"
         label="name"
         track-by="sportId"
         placeholder="Filter by sport"
-        :filter="ignoreCaseAndAccentsFilter"
+        :hide-selected="true"
         clearable
         multiple
-        searchable
-        />
+      />
     </template>
     
     <div class="d-flex gap-2 mt-3">
@@ -90,30 +92,44 @@ export default {
       return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     };
 
-    // ✅ ALWAYS return an array — fallback to [] if undefined
+    // Always return an array — fallback to [] if undefined
     const filteredRegionOptions = computed(() =>
       Array.isArray(regionOptions[selectedCountry.value])
         ? regionOptions[selectedCountry.value]
         : []
     );
-
-    const validSportOptions = computed(() =>
+    const filteredSportOptions = computed(() =>
       Array.isArray(sportOptions) ? sportOptions : []
     );
 
-    // TODO: THIS IS NOT BEING TRIGGERED
-    const ignoreCaseAndAccentsFilter = (option, search) => {
-      if (!search) return true;
-      const normalizedOption = removeAccents(option.name);
-      const normalizedSearch = removeAccents(search);
-      return normalizedOption.toLowerCase().includes(normalizedSearch.toLowerCase());
+    // Generic search function for options
+    function searchOptions(options, search) {
+      if (!search) return options;
+      const normalizedSearch = removeAccents(search).toLowerCase();
+      return options.filter(option => {
+        const normalizedOption = removeAccents(option.name).toLowerCase();
+        return normalizedOption.includes(normalizedSearch);
+      });
+    }
+
+    // Region search state and handler
+    const regionSearchResults = ref(filteredRegionOptions.value);
+    const searchRegionOptions = (search) => {
+      regionSearchResults.value = searchOptions(filteredRegionOptions.value, search);
+    };
+
+    // Sport search state and handler
+    const sportSearchResults = ref(filteredSportOptions.value);
+    const searchSportOptions = (search) => {
+      sportSearchResults.value = searchOptions(filteredSportOptions.value, search);
     };
 
     return {
       selectedCountry,
-      filteredRegionOptions,
-      sportOptions: validSportOptions,
-      ignoreCaseAndAccentsFilter
+      regionSearchResults,
+      sportSearchResults,
+      searchRegionOptions,
+      searchSportOptions
     };
   },
   computed: {
