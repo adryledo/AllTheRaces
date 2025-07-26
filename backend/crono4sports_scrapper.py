@@ -119,7 +119,7 @@ class Crono4SportsScrapper(IScrapper):
                         city=city,
                         date=(datetime.fromisoformat(date) if date else datetime.min).replace(tzinfo=timezone.utc),
                         link=event_link,
-                        sport=self.get_sport_resolver().resolve(sport_name) # TODO If title contains OCR, use prefer
+                        sport=self.get_sport_resolver().resolve(sport_name, prefer='OCR' if race_title.lower().__contains__('ocr') else None)
                     )
                     if race in races:
                         return races
