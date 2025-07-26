@@ -1,15 +1,17 @@
 from dataclasses import asdict
-from flask import Flask, request, jsonify
+from flask import Flask, request
 from flask_cors import CORS
 from flask_paginate import get_page_parameter
 from race import Race
 from race_importer import import_races, import_results
 from race_result import RaceResult
+from sport import Sport
+from typing import List, Optional
+import json
 import os
 import threading
 import time
 import unicodedata
-import json
 
 flask_env = os.environ.get('FLASK_ENV', 'development')
 
@@ -67,15 +69,47 @@ def api_inscriptions():
 
 #endpoint to search inscriptions whose title contain a string provided as a query parameter. ignoring case, locale and accents
 #example: http://localhost:5000/api/inscriptions/search?title=trail
+#example: http://localhost:5000/api/inscriptions/search?regions='ES-1','ES-52'
+#example: http://localhost:5000/api/inscriptions/search?sports='1','2'
 @app.route('/api/inscriptions/search', methods=['GET'])
 def search_inscriptions():
     search_string = request.args.get('title', '').lower()
-    filtered_inscriptions = [
-        race for race in inscriptions
-        if search_string in unicodedata.normalize('NFKD', race.title).lower()
-    ]
+    if search_string:
+        filtered_inscriptions = [
+            race for race in inscriptions
+            if search_string in unicodedata.normalize('NFKD', race.title).lower()
+        ]
+        return {'inscriptions': [asdict(inscription) for inscription in filtered_inscriptions]}
+    
+    regionIds = request.args.get('regions', '').split(',')
+    sportIds = request.args.get('sports', '').split(',')
+    # convert sportIds to integers if they are not empty
+    sportIds = [int(sportId) for sportId in sportIds if sportId.isdigit()]
+
+    if regionIds == [''] and (sportIds == [''] or sportIds == []):
+        return api_inscriptions()
+    
+    filtered_inscriptions = inscriptions
+    if regionIds != ['']:
+        filtered_inscriptions = [
+            inscription for inscription in filtered_inscriptions
+            if inscription.region and inscription.region.regionId in regionIds
+        ]
+
+    if sportIds.__len__() > 0 and sportIds != ['']:
+        filtered_inscriptions = [
+            inscription for inscription in filtered_inscriptions
+            if inscription.sport and is_sport_in_sport_list(inscription.sport, sportIds)
+        ]
+
     return {'inscriptions': [asdict(inscription) for inscription in filtered_inscriptions]}
 
+def is_sport_in_sport_list(sport: Optional[Sport | List[Sport]], sport_list: List[int]) -> bool:
+    if isinstance(sport, Sport):
+        return sport.value in sport_list
+    elif isinstance(sport, list):
+        return any(sport.value in sport_list for sport in sport)
+    return False
 
 @app.route('/api/results')
 def api_results():

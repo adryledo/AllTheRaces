@@ -36,10 +36,10 @@ class SportmaniacsScrapper(IScrapper):
             "girona": "ES-19",
             "granada": "ES-20",
             "guadalajara": "ES-21",
-            "guipuzcoa": "ES-22",
+            "gipuzkoa": "ES-22",
             "huelva": "ES-23",
             "huesca": "ES-24",
-            "illes-balears": "ES-25",
+            "baleares-illes": "ES-25",
             "jaen": "ES-26",
             "la-rioja": "ES-27",
             "las-palmas": "ES-28",
@@ -64,7 +64,7 @@ class SportmaniacsScrapper(IScrapper):
             "toledo": "ES-47",
             "valencia": "ES-48",
             "valladolid": "ES-49",
-            "vizcaya": "ES-50",
+            "bizkaia": "ES-50",
             "zamora": "ES-51",
             "zaragoza": "ES-52"
         }
@@ -105,7 +105,7 @@ class SportmaniacsScrapper(IScrapper):
                         city = race_city,
                         date = race_date,
                         link = race_link,
-                        sport = None # Not available from listing
+                        sport = self.get_sport_resolver().resolve(None) # Not available from listing
                     )
                     if race in races:
                         continue

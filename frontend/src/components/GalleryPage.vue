@@ -4,11 +4,14 @@
       <h1 class="gallery-title">{{ title }}</h1>
       <SearchBar
         v-model="searchQuery"
+        v-model:selectedRegions="selectedRegions"
+        v-model:selectedSports="selectedSports"
         :placeholder="searchPlaceholder"
         @search="searchItems"
         @clear="clearSearchBar"
         @input="filterAndPaginate"
         class="gallery-searchbar"
+        :disableFilters="disableFilters"
       />
     </div>
   </div>
@@ -34,14 +37,19 @@
 import SearchBar from './SearchBar.vue';
 import PaginationControls from './PaginationControls.vue';
 import usePaginatedSearch from '../utils/usePaginatedSearch';
+import { ref, onMounted } from 'vue';
 
 const props = defineProps({
   title: { type: String, required: true },
   searchPlaceholder: { type: String, default: 'Search...' },
   fetchPage: { type: Function, required: true },
   searchApi: { type: Function, required: true },
-  itemsPerPage: { type: Number, default: 9 }
+  itemsPerPage: { type: Number, default: 9 },
+  disableFilters: { type: Boolean, default: false }
 });
+
+const selectedRegions = ref([]);
+const selectedSports = ref([]);
 
 const {
   searchQuery,
@@ -60,9 +68,10 @@ const {
 } = usePaginatedSearch({
   fetchPage: props.fetchPage,
   searchApi: props.searchApi,
-  itemsPerPage: props.itemsPerPage
+  itemsPerPage: props.itemsPerPage,
+  selectedRegions,
+  selectedSports
 });
 
-import { onMounted } from 'vue';
 onMounted(init);
 </script>
