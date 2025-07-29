@@ -12,18 +12,23 @@ class Race:
     date: datetime
     link: str
     sport: Optional[Sport | List[Sport]]
-    
-    def __init__(self, title, region: Optional[Region], city, date: datetime, link, sport: Optional[Sport | List[Sport]]):
+    posterUrl: Optional[str]
+    rulebookUrl: Optional[str]
+
+    def __init__(self, title, region: Optional[Region], city, date: datetime, link, sport: Optional[Sport | List[Sport]], posterUrl: Optional[str] = None, rulebookUrl: Optional[str] = None):
         self.title = title
         self.region = region
         self.city = city
         self.date = date
         self.link = link
         self.sport = sport
+        self.posterUrl = posterUrl
+        self.rulebookUrl = rulebookUrl
 
     def __eq__(self, other):
         if isinstance(other, Race):
-            return (self.title == other.title
+            return (
+                self.title == other.title
                 and self.region == other.region
                 and self.city == other.city
                 and self.date == other.date
@@ -42,5 +47,7 @@ class Race:
         \t city={self.city},
         \t date={self.date},
         \t link={self.link},
-        \t sport={self.sport}
+        \t sport={self.sport},
+        \t posterUrl={self.posterUrl},
+        \t rulebookUrl={self.rulebookUrl}
         )'''

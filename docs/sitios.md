@@ -24,6 +24,16 @@ https://ccnorte.com/evento/index
 - Formato ➡️ https://ccnorte.com/evento/inscribirme/id/{idEvento}/{nombreCarrera}
 - Ejemplo ➡️ https://ccnorte.com/evento/inscribirme/id/2742/uros-race-2024
 
+<a class="fancy thumbnail" href="/uploads/images/cartel-686e1221551970.67430034.jpg" />
+- PosterUrl: https://ccnorte.com/uploads/images/cartel-686e1221551970.67430034.jpg
+If custom web:
+<li data-tooltip="Reglamento">
+    <a href="https://ccnorte.com/e/3060/reglamento" />
+If standard web:
+<div class="evento-sumary-buttons">
+    <a href="/uploads/eventos/reglamento-685d0fbf1c7052.47742979.pdf">Descargar Reglamento</a>
+- RulebookUrl: "https://ccnorte.com/uploads/eventos/reglamento-686e122154a903.90814403.pdf"
+
     <!-- - PASO 1: Fecha nacimiento
     - PASO 2: NIF/NIE
     - PASO 3:
@@ -70,6 +80,16 @@ https://sportmaniacs.com/es/races
 ### Inscripciones
 - Formato ➡️ https://sportmaniacs.com/es/services/inscription/{nombreCarrera}
 - Ejemplo ➡️ https://sportmaniacs.com/es/services/inscription/xxviii-carrera-popular-godelleta
+<figure class="imageOverlay imageOverlay--blue">
+    <img src="https://s3.eu-west-1.amazonaws.com/sm-fotos.sportmaniacs.com/back/resize/320x180x0_card_67c30063-0fc4-45bf-b238-ade3ac1f1eec.png" data-sizes="auto" data-srcset="https://s3.eu-west-1.amazonaws.com/sm-fotos.sportmaniacs.com/back/resize/320x180x0_card_67c30063-0fc4-45bf-b238-ade3ac1f1eec.png 320w, https://s3.eu-west-1.amazonaws.com/sm-fotos.sportmaniacs.com/back/resize/640x360x0_card_67c30063-0fc4-45bf-b238-ade3ac1f1eec.png 640w, https://s3.eu-west-1.amazonaws.com/sm-fotos.sportmaniacs.com/back/resize/960x540x0_card_67c30063-0fc4-45bf-b238-ade3ac1f1eec.png 960w" data-src="https://s3.eu-west-1.amazonaws.com/sm-fotos.sportmaniacs.com/back/resize/320x180x0_card_67c30063-0fc4-45bf-b238-ade3ac1f1eec.png" alt="I Marcha Cicloturista BTT: Arzúa Destino verde" class="img-responsive card-img card-img-top lazyautosizes lazyloaded" sizes="298px" srcset="https://s3.eu-west-1.amazonaws.com/sm-fotos.sportmaniacs.com/back/resize/320x180x0_card_67c30063-0fc4-45bf-b238-ade3ac1f1eec.png 320w, https://s3.eu-west-1.amazonaws.com/sm-fotos.sportmaniacs.com/back/resize/640x360x0_card_67c30063-0fc4-45bf-b238-ade3ac1f1eec.png 640w, https://s3.eu-west-1.amazonaws.com/sm-fotos.sportmaniacs.com/back/resize/960x540x0_card_67c30063-0fc4-45bf-b238-ade3ac1f1eec.png 960w">
+</figure>
+- PosterUrl: https://s3.eu-west-1.amazonaws.com/sm-fotos.sportmaniacs.com/back/resize/320x180x0_card_67c30063-0fc4-45bf-b238-ade3ac1f1eec.png
+
+- RulebookUrl: same link with #rules or link to download pdf from aws s3
+If it does not have documents:
+<a data-target="#rules" href="/es/races/xiii-cross-de-santiso#rules"><span class="nav-item-text">Reglamento</span></a>
+If has Documents:
+<a class="nav-link" href="https://s3-eu-west-1.amazonaws.com/sm-fotos.sportmaniacs.com/back/REGLAMENTO_XVI RUNFOZRUN 2025.pdf" target="_blank"><span class="nav-icon"><span class="icon icon-pdf"></span></span><span class="nav-item-text">REGLAMENTO</span></a>
 
 ### Resultados
 - Todos: https://sportmaniacs.com/es/results
@@ -132,6 +152,12 @@ https://www.crono4sports.es/
 Links del evento: https://www.crono4sports.es/info/1971/
 - Formato ➡️ https://www.crono4sports.es/info_fusion.php?Evento={idEvento}
 - Ejemplo ➡️ https://www.crono4sports.es/info_fusion.php?Evento=1971
+<div class="address_info two">
+    <img src="creathumb.php?ancho=470&amp;alto=530&amp;ruta=carteles/2130-cartel.jpg">
+- PosterUrl: https://www.crono4sports.es/creathumb.php?ancho=470&alto=530&ruta=carteles/2130-cartel.jpg
+In eventos page: <a href="./reglamentos/2130-reglamento.pdf">Reglamento</a>
+In info page: <a href="./reglamentos/2130-reglamento.pdf"> <strong>Reglamento</strong></a>
+- RulebookUrl: https://www.crono4sports.es/reglamentos/2130-reglamento.pdf
 
 ### Inscripciones
 - Inscripciones a categorías por evento:
