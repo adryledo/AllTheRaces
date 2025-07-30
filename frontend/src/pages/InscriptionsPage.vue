@@ -8,7 +8,14 @@
   >
     <template #item="{ item }">
       <div :key="item.id" class="race-card">
-        <div class="mb-4 shadow-sm race-modern-card">
+        <div
+          class="mb-4 shadow-sm race-modern-card"
+          @click="openLink(item.link)"
+          style="cursor: pointer;"
+          tabindex="0"
+          @keydown.enter="openLink(item.link)"
+          @keydown.space.prevent="openLink(item.link)"
+        >
           <div v-if="item.posterUrl" class="race-card-thumbnail">
             <img :src="item.posterUrl" alt="Race poster" class="race-poster-img" loading="lazy" />
           </div>
@@ -26,11 +33,6 @@
             <div class="race-tags">
               <span v-for="sport in Array.isArray(item.sport) ? item.sport : [item.sport]" class="race-tag">{{ getSportLabel(sport) }}</span>
               <span v-if="item.region && item.region.name" class="race-tag">{{ item.region.name }}</span>
-            </div>
-            <div class="race-card-action">
-              <a :href="item.link" class="btn button-primary" target="_blank">
-                {{$t('inscriptions.viewDetails')}} <span class="race-details-arrow">→</span>
-              </a>
             </div>
           </div>
         </div>
@@ -91,7 +93,10 @@ export default {
         return [];
       }
     };
-    return { fetchPage, searchApi };
+    const openLink = (url) => {
+      if (url) window.open(url, '_blank', 'noopener');
+    };
+    return { fetchPage, searchApi, openLink };
   },
   methods: {
     getSportLabel(sportCode) {
