@@ -10,11 +10,29 @@
   transition: box-shadow 0.2s, transform 0.2s;
   padding: 0;
   position: relative;
+  overflow: hidden;
 }
 .race-modern-card:hover {
   box-shadow: var(--card-shadow-hover);
   transform: translateY(-4px) scale(1.025);
   z-index: 2;
+}
+.race-card-thumbnail {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: var(--card-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-top-left-radius: var(--card-radius);
+  border-top-right-radius: var(--card-radius);
+}
+.race-poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .race-card-body {
   padding: 2rem 1.5rem 1.5rem 1.5rem;

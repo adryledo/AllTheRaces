@@ -9,6 +9,9 @@
     <template #item="{ item }">
       <div :key="item.id" class="race-card">
         <div class="mb-4 shadow-sm race-modern-card">
+          <div v-if="item.posterUrl" class="race-card-thumbnail">
+            <img :src="item.posterUrl" alt="Race poster" class="race-poster-img" loading="lazy" />
+          </div>
           <div class="race-card-body">
             <div class="race-card-header">
               <div class="race-date-block">

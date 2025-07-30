@@ -102,7 +102,7 @@ class SportmaniacsScrapper(IScrapper):
                     # Try to get posterUrl and rulebookUrl from the detail page
                     poster_url = None
                     # Poster: look for <figure class="imageOverlay"> <img src=...>
-                    poster_figure = soup.find('figure', class_='imageOverlay')
+                    poster_figure = race_element.find('figure', class_='imageOverlay')
                     if poster_figure:
                         poster_img = poster_figure.find('img')
                         if poster_img and isinstance(poster_img, Tag):
