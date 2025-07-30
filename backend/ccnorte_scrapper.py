@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 from i_scrapper import IScrapper
 from race import Race
 from race_result import RaceResult
@@ -15,6 +15,7 @@ class CcnorteScrapper(IScrapper):
     headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
 
     def get_races(self, maxRaces: Optional[int] = None) -> list[Race]:
+        
         
         sports = [
             {"name": CcNorteSportEnum.ATLETISMO, "filter": 1},
@@ -50,13 +51,66 @@ class CcnorteScrapper(IScrapper):
                     race_region = race_element.find('span', itemprop='addressRegion').text.replace('(', '').replace(')', '')
                     race_city = race_element.find('span', itemprop='addressLocality').text
 
+                    # Try to get posterUrl and rulebookUrl from the detail page
+                    poster_url = None
+                    rulebook_url = None
+                    is_not_custom_page = race_link.startswith(f'{self.baseUrl}/evento/detalle/')
+                    try:
+                        detail_response = requests.get(race_link, headers=self.headers)
+                        detail_soup = BeautifulSoup(detail_response.text, 'html.parser')
+                        
+                        if is_not_custom_page:
+                            # Poster: look for <a class="fancy thumbnail" href="/uploads/images/cartel-...jpg" />
+                            poster_anchor = detail_soup.find('a', class_='fancy thumbnail')
+                            if poster_anchor and poster_anchor.name == 'a':
+                                poster_href = poster_anchor.get('href')
+                                if isinstance(poster_href, str):
+                                    poster_url = poster_href if poster_href.startswith('http') else self.baseUrl + poster_href
+
+                            # Rulebook: look for <a href> with text containing 'Reglamento'
+                            rulebook_anchor = None
+                            evento_summary_buttons_div = detail_soup.find('div', class_='evento-sumary-buttons')
+                            if evento_summary_buttons_div and isinstance(evento_summary_buttons_div, Tag):
+                                rulebook_button_anchors = evento_summary_buttons_div.find_all('a', href=True)
+                                for rulebook_button_anchor in rulebook_button_anchors:
+                                    if rulebook_button_anchor and isinstance(rulebook_button_anchor, Tag) and rulebook_button_anchor.name == 'a' and 'Reglamento' in rulebook_button_anchor.text:
+                                        rulebook_anchor = rulebook_button_anchor
+                            if rulebook_anchor:
+                                rulebook_href = rulebook_anchor.get('href')
+                                if isinstance(rulebook_href, str):
+                                    rulebook_url = rulebook_href if rulebook_href.startswith('http') else self.baseUrl + rulebook_href
+                        
+                        else:
+                            evento_detail_divs = detail_soup.find_all('div', class_='container evento-detail')
+                            evento_detail_div = evento_detail_divs[1] if len(evento_detail_divs) > 1 else None
+                            # Poster: look for <img class="img-responsive img-fluid" src="https://ccnorte.com/thumb/...image/cartel-xxx.jpg">
+                            if evento_detail_div and isinstance(evento_detail_div, Tag):
+                                poster_img = evento_detail_div.find('img', class_='img-responsive img-fluid')
+                                if poster_img and isinstance(poster_img, Tag) and poster_img.name == 'img':
+                                    poster_src = poster_img.get('src')
+                                    if isinstance(poster_src, str):
+                                        poster_url = poster_src if poster_src.startswith('http') else self.baseUrl + poster_src
+
+                            # If not found, try to find <li data-tooltip="Reglamento"> or similar
+                            li_reglamento = detail_soup.find('li', attrs={'data-tooltip': 'Reglamento'})
+                            if li_reglamento:
+                                li_anchor = li_reglamento.find('a')
+                                if li_anchor and isinstance(li_anchor, Tag) and li_anchor.name == 'a':
+                                    li_href = li_anchor.get('href')
+                                    if isinstance(li_href, str):
+                                        rulebook_url = li_href if li_href.startswith('http') else self.baseUrl + li_href
+                    except Exception:
+                        pass
+
                     race = Race(
                         title = race_title,
                         region = Region.from_similar_name(race_region),
                         city = race_city,
                         date = race_date,
                         link = race_link,
-                        sport = self.get_sport_resolver().resolve(sport_name)
+                        sport = self.get_sport_resolver().resolve(sport_name),
+                        posterUrl = poster_url,
+                        rulebookUrl = rulebook_url
                     )
                     if race in races:
                         next_sport = True

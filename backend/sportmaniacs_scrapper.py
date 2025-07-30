@@ -1,4 +1,4 @@
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 from datetime import datetime, timezone
 from i_scrapper import IScrapper
 from race import Race
@@ -99,13 +99,68 @@ class SportmaniacsScrapper(IScrapper):
                     if (race_date and race_date < datetime.today().replace(tzinfo=timezone.utc)):
                         next_province = True
                         break
+                    # Try to get posterUrl and rulebookUrl from the detail page
+                    poster_url = None
+                    # Poster: look for <figure class="imageOverlay"> <img src=...>
+                    poster_figure = race_element.find('figure', class_='imageOverlay')
+                    if poster_figure:
+                        poster_img = poster_figure.find('img')
+                        if poster_img and isinstance(poster_img, Tag):
+                            poster_src = poster_img.get('data-src')
+                            if isinstance(poster_src, str) and not poster_src.__contains__('base64'):
+                                poster_url = poster_src if poster_src.startswith('http') else self.baseUrl + poster_src
+
+                    rulebook_url = None
+                    try:
+                        detail_response = requests.get(race_link)
+                        detail_soup = BeautifulSoup(detail_response.text, 'html.parser')
+                        # Rulebook: look for <section id="rules" class="section textWrapper u-mb-lg ">
+                        #     <h3 class="type-headline">Reglamento</h3>
+                        #         <a target="_blank" class="btn btn-dark-outline" href="https://www.carreradelamujer.com/muj-reglamento-a-coruna"><span class="icon icon-download u-mr-sm"></span>Reglamento</a>
+                        # </section>
+                        rulebook_link_tag = None
+                        rules_section = detail_soup.find('section', id='rules')
+                        if rules_section:
+                            rulebook_link_tag = rules_section.find('a')
+                        else:
+                            for anchor_tag in detail_soup.find_all('a', href=True):
+                                if anchor_tag.text and 'Reglamento' in anchor_tag.text:
+                                    rulebook_link_tag = anchor_tag
+                                    break
+
+                        if rulebook_link_tag and isinstance(rulebook_link_tag, Tag):
+                            rulebook_href = rulebook_link_tag.get('href')
+                            if rulebook_href and isinstance(rulebook_href, str):
+                                if rulebook_href.startswith('http'):
+                                    rulebook_url = rulebook_href
+                                elif rulebook_href.startswith('/'):
+                                    rulebook_url = self.baseUrl + rulebook_href
+                                elif rulebook_href.startswith('#rules'):
+                                    rulebook_url = race_link + '#rules'
+                                    
+                        # If not found, try to find a link with #rules
+                        if not rulebook_url:
+                            for anchor_tag in detail_soup.find_all('a', href=True):
+                                anchor_href = anchor_tag.get('href')
+                                if anchor_href and '#rules' in anchor_href:
+                                    if anchor_href.startswith('http'):
+                                        rulebook_url = anchor_href
+                                    elif anchor_href.startswith('/'):
+                                        rulebook_url = self.baseUrl + anchor_href
+                                    else:
+                                        rulebook_url = race_link + '#rules'
+                                    break
+                    except Exception:
+                        pass
                     race = Race(
                         title = race_title,
                         region = race_region,
                         city = race_city,
                         date = race_date,
                         link = race_link,
-                        sport = self.get_sport_resolver().resolve(None) # Not available from listing
+                        sport = self.get_sport_resolver().resolve(None), # Not available from listing
+                        posterUrl = poster_url,
+                        rulebookUrl = rulebook_url
                     )
                     if race in races:
                         continue

@@ -1,3 +1,4 @@
+from urllib.parse import parse_qs, urlparse
 from bs4 import BeautifulSoup, Tag
 from datetime import datetime, timezone
 from sport import Crono4SportsSportEnum, Sport
@@ -32,83 +33,111 @@ class Crono4SportsScrapper(IScrapper):
                 soup = BeautifulSoup(response.text, 'html.parser')
                 # Find all event links in div.pricing-title > h5 > a
                 # Instead of iterating pricing_titles, iterate over each framed-box-wrap to get date and title together
-                for box in soup.find_all('div', class_='framed-box-wrap'):
+                for event_box in soup.find_all('div', class_='framed-box-wrap'):
                     # Get date from div.dia (strip day name)
-                    date_from_listing = None
-                    dia_div = box.find('div', class_='dia')
-                    if dia_div:
-                        date_text = dia_div.get_text(separator=' ', strip=True)
-                        m = re.search(r'(\d{2}/\d{2}/\d{4})', date_text)
-                        if m:
+                    event_date_iso = None
+                    date_div = event_box.find('div', class_='dia')
+                    if date_div:
+                        date_text = date_div.get_text(separator=' ', strip=True)
+                        date_match = re.search(r'(\d{2}/\d{2}/\d{4})', date_text)
+                        if date_match:
                             try:
-                                date_from_listing = datetime.strptime(m.group(1), "%d/%m/%Y").strftime("%Y-%m-%d")
+                                event_date_iso = datetime.strptime(date_match.group(1), "%d/%m/%Y").strftime("%Y-%m-%d")
                             except Exception:
-                                date_from_listing = m.group(1)
+                                event_date_iso = date_match.group(1)
                     # Get event title and link from div.pricing-title > h5 > a
-                    pricing_title = box.find('div', class_='pricing-title')
-                    if not pricing_title:
+                    pricing_title_div = event_box.find('div', class_='pricing-title')
+                    if not pricing_title_div:
                         continue
-                    h5 = pricing_title.find('h5')
-                    if not h5:
+                    h5_tag = pricing_title_div.find('h5')
+                    if not h5_tag:
                         continue
-                    a = h5.find('a', href=True)
-                    if not a:
+                    event_link_tag = h5_tag.find('a', href=True)
+                    if not event_link_tag:
                         continue
-                    href = a['href']
-                    if not (href.startswith(f"{self.baseUrl}/info/") or href.startswith(f"{self.baseUrl}/info_fusion.php?Evento=")):
+                    event_link_href = event_link_tag['href']
+                    if not (event_link_href.startswith(f"{self.baseUrl}/info/") or event_link_href.startswith(f"{self.baseUrl}/info_fusion.php?Evento=")):
                         continue
-                    event_link = href if href.startswith('http') else self.baseUrl + href
-                    race_title = a.text.strip()
+                    event_detail_url = event_link_href if event_link_href.startswith('http') else self.baseUrl + event_link_href
+                    race_title = event_link_tag.text.strip()
+                    # Rulebook: look for <a href="./reglamentos/{id}-reglamento.pdf"> or similar
+                    rulebook_url = None
+                    pricing_text_list_div = event_box.find('div', class_='pricing-text-list')
+                    if pricing_text_list_div:
+                        for rulebook_link_tag in pricing_text_list_div.find_all('a', href=True):
+                            rulebook_link_text = rulebook_link_tag.get_text(strip=True)
+                            rulebook_href = rulebook_link_tag['href']
+                            if ('reglamento' in rulebook_link_text.lower()):
+                                rulebook_url = rulebook_href if rulebook_href.startswith('http') else self.baseUrl + '/' + rulebook_href.lstrip('./')
+                                break
+
                     # Fetch event detail page
-                    event_resp = requests.get(event_link, headers=self.headers)
-                    event_soup = BeautifulSoup(event_resp.text, 'html.parser')
+                    event_detail_resp = requests.get(event_detail_url, headers=self.headers)
+                    event_detail_soup = BeautifulSoup(event_detail_resp.text, 'html.parser')
                     # Title: div.title > h1
-                    title_tag = event_soup.find('div', class_='title')
-                    if title_tag:
-                        h1 = title_tag.find('h1')
+                    title_div = event_detail_soup.find('div', class_='title')
+                    if title_div:
+                        h1_tag = title_div.find('h1')
                         # Overwrite race_title only if h1 content is not None or not empty
-                        if h1:
-                            h1_content = h1.text.strip() if isinstance(h1, Tag) and hasattr(h1, 'text') else (h1.strip() if isinstance(h1, str) else None)
+                        if h1_tag:
+                            h1_content = h1_tag.text.strip() if isinstance(h1_tag, Tag) and hasattr(h1_tag, 'text') else (h1_tag.strip() if isinstance(h1_tag, str) else None)
                             if h1_content:
                                 race_title = h1_content
+                    # Poster: look for <div class="address_info two">
+                    #   <img src="creathumb.php?ancho=470&amp;alto=530&amp;ruta=carteles/2189-cartel.jpg">
+                    #  </div>
+                    poster_url = None
+                    poster_div = event_detail_soup.find('div', class_='address_info two')
+                    if poster_div:
+                        poster_img_tag = poster_div.find('img')
+                        if poster_img_tag and isinstance(poster_img_tag, Tag):
+                            poster_src = poster_img_tag.get('src')
+                            if isinstance(poster_src, str) and 'carteles' in poster_src:
+                                # Use the actual src from the event page, not a hardcoded example
+                                clean_src = poster_src.replace('&amp;', '&')
+                                query = urlparse('?' + clean_src.split('?', 1)[1]).query
+                                params = parse_qs(query)
+                                ruta_value = params.get('ruta', [None])[0]
+                                poster_url = self.baseUrl + '/' + ruta_value.lstrip('/') if ruta_value else None
+
                     # City and Date: div.pricing-text-list, look for strong next to 'Población:' and 'Fecha:'
                     city = None
                     region = None
                     # Initialize date with value from /eventos page (listing)
-                    date = date_from_listing
-                    if href.startswith(f"{self.baseUrl}/info_fusion.php?Evento="):
+                    date = event_date_iso
+                    if event_link_href.startswith(f"{self.baseUrl}/info_fusion.php?Evento="):
                         # Look for <tr> with <strong>Población:</strong> in info_fusion.php pages
-                        for tr in event_soup.find_all('tr'):
+                        for tr in event_detail_soup.find_all('tr'):
                             tds = tr.find_all('td')
                             if len(tds) >= 3 and tds[1].find('strong') and 'Población:' in tds[1].get_text():
                                 city_region_text = tds[2].get_text(strip=True)
                                 # Split city and region if in format 'City (Region)'
-                                m = re.match(r'^(.*?)(?:\s*\((.*?)\))?$', city_region_text)
-                                if m:
-                                    city = m.group(1).strip()
-                                    region_name = m.group(2).strip() if m.group(2) else None
+                                city_region_match = re.match(r'^(.*?)(?:\s*\((.*?)\))?$', city_region_text)
+                                if city_region_match:
+                                    city = city_region_match.group(1).strip()
+                                    region_name = city_region_match.group(2).strip() if city_region_match.group(2) else None
                                     if region_name:
                                         region = Region.from_similar_name(region_name, 'ES')
                                 break
                     else:
-                        for item in event_soup.find_all('div', class_='pricing-text-list'):
-                            ul = item.find('ul', class_='list1')
-                            if not ul:
+                        for pricing_text_item in event_detail_soup.find_all('div', class_='pricing-text-list'):
+                            ul_tag = pricing_text_item.find('ul', class_='list1')
+                            if not ul_tag:
                                 continue
-                            for li in ul.find_all('li'):
-                                text = li.get_text(strip=True)
-                                if 'Población:' in text:
-                                    strong = li.find('strong')
-                                    if strong:
-                                        city = strong.get_text(strip=True)
-                                if 'Fecha:' in text:
-                                    strong = li.find('strong')
-                                    strong_val = strong.get_text(strip=True) if strong else None
-                                    if strong and strong_val:
+                            for li_tag in ul_tag.find_all('li'):
+                                li_text = li_tag.get_text(strip=True)
+                                if 'Población:' in li_text:
+                                    strong_tag = li_tag.find('strong')
+                                    if strong_tag:
+                                        city = strong_tag.get_text(strip=True)
+                                if 'Fecha:' in li_text:
+                                    strong_tag = li_tag.find('strong')
+                                    strong_val = strong_tag.get_text(strip=True) if strong_tag else None
+                                    if strong_tag and strong_val:
                                         # Check if strong_val is a date in dd/mm/yyyy format
                                         if re.match(r'^\d{2}/\d{2}/\d{4}$', strong_val) and strong_val != date:
                                             date = strong_val
-                                            # Convert dd/mm/yyyy to yyyy-mm-dd if possible, no regex needed
+                                            # Convert dd/mm/yyyy to yyyy-mm-dd if possible
                                             try:
                                                 date = datetime.strptime(date, "%d/%m/%Y").strftime("%Y-%m-%d")
                                             except Exception:
@@ -118,8 +147,10 @@ class Crono4SportsScrapper(IScrapper):
                         region=region,
                         city=city,
                         date=(datetime.fromisoformat(date) if date else datetime.min).replace(tzinfo=timezone.utc),
-                        link=event_link,
-                        sport=self.get_sport_resolver().resolve(sport_name, prefer='OCR' if race_title.lower().__contains__('ocr') else None)
+                        link=event_detail_url,
+                        sport=self.get_sport_resolver().resolve(sport_name, prefer='OCR' if race_title.lower().__contains__('ocr') else None),
+                        posterUrl=poster_url,
+                        rulebookUrl=rulebook_url
                     )
                     if race in races:
                         return races

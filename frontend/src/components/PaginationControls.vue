@@ -18,7 +18,7 @@
             </li>
             <li
                 class="page-item"
-                :class="{ disabled: serverPage === totalServerPages }"
+                :class="{ disabled: serverPage === totalServerPages && currentPage === totalPages }"
             >
                 <button class="page-link" @click="$emit('next')">&#187;</button>
             </li>
