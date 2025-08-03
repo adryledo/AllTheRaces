@@ -1,38 +1,41 @@
 <template>
   <div v-if="!disableFilters">
-    <MultiSelect
-      :options="regionSearchResults"
-      :modelValue="selectedRegions"
-      @update:modelValue="val => {
-        $emit('update:selectedRegions', val)
-        $emit('input');
-      }"
-      @search-change="searchRegionOptions"
-      :internal-search="false"
-      label="name"
-      track-by="regionId"
-      placeholder="Filter by region"
-      :hide-selected="true"
-      clearable
-      multiple
-    />
-
-    <MultiSelect
-      :options="sportSearchResults"
-      :modelValue="selectedSports"
-      @update:modelValue="val => {
-        $emit('update:selectedSports', val)
-        $emit('input');
-      }"
-      @search-change="searchSportOptions"
-      :internal-search="false"
-      :custom-label="getSportLabel"
-      track-by="sportId"
-      placeholder="Filter by sport"
-      :hide-selected="true"
-      clearable
-      multiple
-    />
+    <div class="mb-1">
+      <MultiSelect
+        :options="regionSearchResults"
+        :modelValue="selectedRegions"
+        @update:modelValue="val => {
+          $emit('update:selectedRegions', val)
+          $emit('input');
+        }"
+        @search-change="searchRegionOptions"
+        :internal-search="false"
+        label="name"
+        track-by="regionId"
+        placeholder="Filter by region"
+        :hide-selected="true"
+        clearable
+        multiple
+      />
+    </div>
+    <div class="mb-1">
+      <MultiSelect
+        :options="sportSearchResults"
+        :modelValue="selectedSports"
+        @update:modelValue="val => {
+          $emit('update:selectedSports', val)
+          $emit('input');
+        }"
+        @search-change="searchSportOptions"
+        :internal-search="false"
+        :custom-label="getSportLabel"
+        track-by="sportId"
+        placeholder="Filter by sport"
+        :hide-selected="true"
+        clearable
+        multiple
+      />
+    </div>
   </div>
 </template>
 

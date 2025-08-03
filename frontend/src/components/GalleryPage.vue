@@ -151,4 +151,3 @@ onUnmounted(() => {
   color: #fff;
 }
 </style>
-</script>

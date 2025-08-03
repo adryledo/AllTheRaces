@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
 
 :root {
-  --primary: #222;
+  --primary: #000;
   --primary-hover: #444;
   --primary-transparent: #2222;
   --background: #fff;
@@ -21,20 +21,22 @@
   --tag-border: #bbb;
   --date-bg: #eee;
   --search-icon: #888;
+
+  --btn-border-radius: 0.5rem;
 }
 
 .gallery-hero {
-  background: linear-gradient(120deg, var(--background) 10%, var(--primary-transparent) 90%), url('../images/pexels-markusspiske-3905827.jpg');
-  background-size: cover;
-  background-position: center;
+  background: url('../images/favicons_blackBG/android-chrome-512x512.png') no-repeat center center var(--primary);
+  background-size: auto 160%;
+  background-position: left;
   padding: 3rem 0 2rem 0;
   margin-bottom: 2rem;
   border-radius: 0 0 2rem 2rem;
   box-shadow: var(--card-shadow);
 }
 .gallery-hero-content {
-  max-width: 600px;
-  margin: 0 auto;
+  max-width: 50%;
+  margin: 0 2vw 0 auto;
   background: rgba(255,255,255,0.90);
   padding: 2rem 2rem 1.5rem 2rem;
   border-radius: 1.5rem;
@@ -84,12 +86,16 @@
     flex: 0 0 100%;
     max-width: 100%;
   }
+  .gallery-hero-content {
+    max-width: 90%;
+    margin: auto;
+  }
 }
 
 .button-primary {
   font-size: 1rem;
   font-weight: 600;
-  border-radius: 2rem;
+  border-radius: var(--btn-border-radius);
   padding: 0.5rem 1.5rem;
   background: var(--primary);
   color: var(--card-bg);
@@ -105,29 +111,6 @@
   color: var(--card-bg);
   box-shadow: var(--card-shadow-strong);
   transform: translateY(-2px) scale(1.04);
-}
-.button-section {
-  min-height: 270px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  background: var(--card-bg);
-  border-radius: var(--card-radius);
-  box-shadow: var(--card-shadow);
-  border: 2px solid var(--border-accent);
-  transition: box-shadow 0.2s, transform 0.2s, border 0.2s;
-  padding: 0;
-  position: relative;
-  text-align: center;
-  font-size: 2rem;
-  font-weight: 600;
-}
-.button-section:hover {
-  box-shadow: var(--card-shadow-hover);
-  border: 2px solid var(--primary-hover);
-  transform: translateY(-4px) scale(1.025);
-  z-index: 2;
 }
 
 /* Modernize pagination */
@@ -154,7 +137,7 @@
 
 /* SearchBar improvements */
 input.form-control {
-  border-radius: 2rem;
+  border-radius: var(--btn-border-radius);
   border: 1.5px solid var(--border-light);
   padding-left: 2.5rem;
   font-size: 1.1rem;
