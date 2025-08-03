@@ -2,7 +2,7 @@
   <div class="mb-4">
     <input :value="modelValue"
       @input="$emit('update:modelValue', $event.target.value); $emit('input', $event.target.value)"
-      @keyup.enter="$emit('search')" type="text" class="form-control" :placeholder="computedPlaceholder" />
+      @keyup.enter="$emit('search')" type="text" class="form-control mb-1" :placeholder="computedPlaceholder" />
 
     <SearchFilters
       :disableFilters="disableFilters"

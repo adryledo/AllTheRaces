@@ -47,24 +47,24 @@
 
 <style scoped>
     .language-selector {
-        position: relative;
-        display: inline-block;
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
     }
     .dropdown-menu {
-        display: block;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        z-index: 1000;
-        min-width: 6rem;
-        padding: 0.25rem 0;
-        margin: 0;
-        font-size: 1rem;
-        color: #212529;
-        background-color: #fff;
-        border: 1px solid rgba(0,0,0,.15);
-        border-radius: 0.25rem;
-        box-shadow: 0 0.5rem 1rem rgba(0,0,0,.175);
+      display: block;
+      position: absolute;
+      top: calc(100% + 0.1rem); /* adds space between button and menu */
+      right: 0;
+      z-index: 1000;
+      padding: 0.25rem 0;
+      margin: 0;
+      font-size: 1rem;
+      color: #212529;
+      background-color: #fff;
+      border: 1px solid rgba(0,0,0,.15);
+      border-radius: 0.25rem;
+      box-shadow: 0 0.5rem 1rem rgba(0,0,0,.175);
     }
     .fi {
         margin-right: 4px;
