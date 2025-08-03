@@ -48,3 +48,40 @@ export default {
     }
 };
 </script>
+<style>
+.custom-navbar {
+  border-bottom: 1.5px solid var(--border-light);
+  background: var(--background) !important;
+}
+.navbar-brand {
+  font-size: 1.3rem;
+  letter-spacing: 1px;
+  padding-left: 0.5rem;
+}
+.navbar-nav .nav-link {
+  color: var(--text-main) !important;
+  font-weight: 500;
+  padding-left: 0.7rem;
+  padding-right: 0.7rem;
+}
+.navbar-nav .nav-link.active, .navbar-nav .nav-link:focus, .navbar-nav .nav-link:hover {
+  color: var(--primary-hover) !important;
+  background: #f4f4f4;
+  border-radius: 0.5rem;
+}
+@media (max-width: 767px) {
+  .navbar-brand {
+    font-size: 1.1rem;
+    padding-left: 0.2rem;
+  }
+  .navbar-nav .nav-link {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    font-size: 1rem;
+  }
+  .custom-navbar {
+    padding-left: 0.2rem !important;
+    padding-right: 0.2rem !important;
+  }
+}
+</style>
