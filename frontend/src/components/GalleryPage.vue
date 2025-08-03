@@ -86,29 +86,55 @@ const {
   selectedSports
 });
 
-// Infinite scroll for mobile
-const handleScroll = async () => {
-  if (!isMobile.value || isLoading.value || !hasMorePages.value) return;
-  const trigger = infiniteScrollTrigger.value;
-  if (!trigger) return;
-  const rect = trigger.getBoundingClientRect();
-  if (rect.top < window.innerHeight + 100) {
-    isLoading.value = true;
-    if (currentPage.value < totalPages.value) {
-      await goToNextPage();
-      isLoading.value = false;
-      hasMorePages.value = currentPage.value < totalPages.value;
-    } else {
-      isLoading.value = false;
-      hasMorePages.value = false;
+// Infinite scroll for mobile (debounced, only one page per scroll event)
+let loadingNextPage = false;
+let debounceTimeout = null;
+let hasTriggeredOnce = false; // 👈 Only allow one load per threshold pass
+
+const handleScroll = () => {
+  if (
+    !isMobile.value ||
+    isLoading.value ||
+    !hasMorePages.value ||
+    loadingNextPage ||
+    hasTriggeredOnce // 👈 Exit if already triggered
+  ) return;
+
+  if (debounceTimeout) clearTimeout(debounceTimeout);
+  debounceTimeout = setTimeout(() => {
+    const trigger = infiniteScrollTrigger.value;
+    if (!trigger) return;
+
+    const rect = trigger.getBoundingClientRect();
+    if (rect.top < window.innerHeight + 0) {
+      hasTriggeredOnce = true; // 👈 Lock until next scroll
+      loadingNextPage = true;
+      isLoading.value = true;
+
+      goToNextPage().then(async () => {
+        await nextTick();
+        isLoading.value = false;
+        hasMorePages.value = serverPage.value < totalServerPages.value;
+        loadingNextPage = false;
+      });
     }
-  }
+  }, 200);
 };
 
+
 const scrollListener = () => {
+  const trigger = infiniteScrollTrigger.value;
+  if (trigger) {
+    const rect = trigger.getBoundingClientRect();
+    if (rect.top > window.innerHeight + 0) {
+      hasTriggeredOnce = false; // 👈 Reset only when user scrolls past
+    }
+  }
+
   handleScroll();
   showGoTop.value = window.scrollY > 300;
 };
+
 
 const scrollToTop = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
