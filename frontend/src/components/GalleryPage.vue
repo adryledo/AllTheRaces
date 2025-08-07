@@ -120,8 +120,12 @@ function manualLoadMore() {
 
 // --- Infinite Scroll (Mobile) ---
 
+
+
 let observer = null;
 let observerLocked = false;
+let observerAttached = false;
+let sentinelWasVisible = false;
 const hasUserScrolled = ref(false);
 
 // Only disconnect observer in watcher if not mobile or user hasn't scrolled
@@ -131,15 +135,16 @@ watch([visibleMobileItems, allItems], async () => {
   }
 });
 
+
 const createObserver = () => {
   if (observer) observer.disconnect();
   observer = new IntersectionObserver(async (entries) => {
     const entry = entries[0];
     // eslint-disable-next-line no-console
-    console.log('[DEBUG] IntersectionObserver callback', { entry, isLoading: isLoading.value, observerLocked });
     if (entry && entry.isIntersecting && !isLoading.value && !observerLocked) {
       observerLocked = true;
-      observer.disconnect(); // Prevent further triggers until next user scroll
+      observer.disconnect();
+      observerAttached = false; // Allow re-attachment after next scroll
       const sentinel = entry.target;
       const prevBottom = sentinel.getBoundingClientRect().bottom;
       isLoading.value = true;
@@ -165,39 +170,58 @@ const createObserver = () => {
       if (newLast) {
         const newBottom = newLast.getBoundingClientRect().bottom;
         window.scrollBy({ top: newBottom - prevBottom });
+        // Force sentinel out of view so user must scroll again
+        setTimeout(() => {
+          window.scrollBy({ top: -100, behavior: 'auto' });
+        }, 0);
       }
-      // Do NOT reconnect observer here; wait for user scroll
       observerLocked = false;
     }
   }, { threshold: 0.1 });
 };
 
+
+const isSentinelVisible = () => {
+  const sentinel = document.querySelector('[data-testid="infinite-scroll-sentinel"]');
+  if (!sentinel) return false;
+  const rect = sentinel.getBoundingClientRect();
+  return rect.top < window.innerHeight && rect.bottom > 0;
+};
+
+
 const onScroll = () => {
   showGoTop.value = window.scrollY > 300;
   hasUserScrolled.value = true;
   if (observerLocked) observerLocked = false;
-  // Attach observer after user scrolls
-  if (isMobile.value) {
+  if (!isMobile.value) return;
+  const nowVisible = isSentinelVisible();
+  // Only attach observer if sentinel was not visible and now is visible (scroll into view)
+  if (!observerAttached && !sentinelWasVisible && nowVisible) {
     nextTick(() => {
       const sentinel = document.querySelector('[data-testid="infinite-scroll-sentinel"]');
       if (sentinel) {
         if (!observer) createObserver();
         observer.disconnect();
         observer.observe(sentinel);
+        observerAttached = true;
       }
     });
   }
+  sentinelWasVisible = nowVisible;
 };
 
 onMounted(() => {
   init();
   window.addEventListener('resize', handleResize);
   if (isMobile.value) window.addEventListener('scroll', onScroll);
-  // Create observer instance on mount
   createObserver();
+  observerAttached = false;
+  sentinelWasVisible = isSentinelVisible();
 });
 onUnmounted(() => {
   observer?.disconnect();
+  observerAttached = false;
+  sentinelWasVisible = false;
   window.removeEventListener('resize', handleResize);
   window.removeEventListener('scroll', onScroll);
 });
