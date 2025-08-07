@@ -55,6 +55,29 @@ export default function usePaginatedSearch(
     );
   });
 
+  // --- Mobile memory paging ---
+  const currentMobilePages = ref(1);
+  const visibleMobileItems = computed(() => {
+    return allItems.value.slice(0, currentMobilePages.value * itemsPerPage);
+  });
+  const goToNextMobilePage = () => {
+    const maxPages = Math.ceil(allItems.value.length / itemsPerPage);
+    // eslint-disable-next-line no-console
+    console.log('[DEBUG] goToNextMobilePage: currentMobilePages', currentMobilePages.value, 'maxPages', maxPages);
+    if (currentMobilePages.value < maxPages) {
+      currentMobilePages.value++;
+      // eslint-disable-next-line no-console
+      console.log('[DEBUG] goToNextMobilePage: incremented to', currentMobilePages.value);
+      return true;
+    }
+    // eslint-disable-next-line no-console
+    console.log('[DEBUG] goToNextMobilePage: not incremented');
+    return false;
+  };
+  const resetMobilePages = () => {
+    currentMobilePages.value = 1;
+  };
+
   const totalPages = computed(() => {
     if (!filteredItems.value) return 0;
     return Math.ceil(filteredItems.value.length / itemsPerPage);
@@ -69,13 +92,20 @@ export default function usePaginatedSearch(
   };
 
   const goToNextPage = async () => {
+    // Desktop: classic paging
+    console.debug('[PaginatedSearch] goToNextPage called. currentPage:', currentPage.value, 'totalPages:', totalPages.value, 'serverPage:', serverPage.value, 'totalServerPages:', totalServerPages.value);
     if (currentPage.value >= totalPages.value && serverPage.value < totalServerPages.value) {
+      console.debug('[PaginatedSearch] Fetching next server page:', serverPage.value + 1);
       const newData = await fetchPage(serverPage.value + 1);
+      console.debug('[PaginatedSearch] Fetched data:', newData);
       if (newData.items && newData.items.length > 0) {
         serverPage.value++;
         allItems.value = allItems.value.concat(newData.items);
         totalServerPages.value = newData.totalPages;
+        console.debug('[PaginatedSearch] allItems after concat:', allItems.value.length);
         resetFilter();
+      } else {
+        console.debug('[PaginatedSearch] No new items fetched.');
       }
     }
     if (currentPage.value < totalPages.value) {
@@ -94,6 +124,7 @@ export default function usePaginatedSearch(
       allItems.value = [...new Set([...allItems.value, ...items])];
       filteredItems.value = items;
       goToPage(1);
+      resetMobilePages();
     } catch (error) {
       console.error('Error searching items:', error);
     }
@@ -102,6 +133,7 @@ export default function usePaginatedSearch(
   const clearSearchBar = () => {
     resetFilter();
     goToPage(1);
+    resetMobilePages();
   };
 
   const resetFilter = () => {
@@ -109,6 +141,7 @@ export default function usePaginatedSearch(
     selectedRegions.value = [];
     selectedSports.value = [];
     filteredItems.value = [...allItems.value];
+    resetMobilePages();
   };
 
   const filterAndPaginate = () => {
@@ -160,6 +193,7 @@ export default function usePaginatedSearch(
     allItems.value = initialData.items;
     filteredItems.value = [...allItems.value];
     totalServerPages.value = initialData.totalPages;
+    resetMobilePages();
   };
 
   return {
@@ -177,7 +211,11 @@ export default function usePaginatedSearch(
     clearSearchBar,
     filterAndPaginate,
     init,
-    totalServerPages
+    totalServerPages,
+    allItems,
+    currentMobilePages, // ensure this is a ref
+    visibleMobileItems,
+    goToNextMobilePage
   };
 }
 

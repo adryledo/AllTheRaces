@@ -16,8 +16,22 @@
     </div>
   </div>
   <div class="gallery-container">
+    <!-- DEBUG: Infinite scroll state (visible) -->
+    <div id="debug-infinite-scroll-state" style="background: #ffe0e0; color: #900; padding: 8px; font-size: 0.9em;">
+      visibleMobileItems: {{ visibleMobileItems.length }} | allItems: {{ allItems.length }} | serverPage: {{ serverPage }} | totalServerPages: {{ totalServerPages }} | currentMobilePages: {{ currentMobilePages }}
+    </div>
     <div class="row gallery-row">
-      <slot name="item" v-for="item in paginatedItems" :item="item" :key="item.id"></slot>
+      <slot
+        name="item"
+        v-for="(item, idx) in isMobile ? visibleMobileItems : paginatedItems"
+        :item="item"
+        :key="item.id"
+      ></slot>
+    </div>
+    <!-- Move sentinel outside the slot loop to ensure it is always rendered if conditions are met -->
+    <div v-if="isMobile && (visibleMobileItems.length < allItems.length || serverPage < totalServerPages)" data-testid="infinite-scroll-sentinel" style="height: 40px; border: 2px solid red; background: rgba(255,0,0,0.1); display: flex; align-items: center; justify-content: center; font-weight: bold; color: red;">
+      SENTINEL DEBUG: visibleMobileItems={{ visibleMobileItems.length }} allItems={{ allItems.length }} serverPage={{ serverPage }} totalServerPages={{ totalServerPages }} currentMobilePages={{ currentMobilePages }}
+      <button @click="manualLoadMore" style="margin-left: 16px; padding: 2px 8px; font-size: 0.9em;">Load More (debug)</button>
     </div>
     <!-- Desktop Pagination -->
     <PaginationControls
@@ -44,7 +58,7 @@
 import SearchBar from './SearchBar.vue';
 import PaginationControls from './PaginationControls.vue';
 import usePaginatedSearch from '../utils/usePaginatedSearch';
-import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue';
+import { ref, onMounted, onUnmounted, computed, nextTick, watch } from 'vue';
 
 const props = defineProps({
   title: { type: String, required: true },
@@ -58,11 +72,15 @@ const props = defineProps({
 const selectedRegions = ref([]);
 const selectedSports = ref([]);
 
-const isMobile = computed(() => window.innerWidth < 768);
+const windowWidth = ref(window.innerWidth);
+const isMobile = computed(() => windowWidth.value < 768);
+
+function handleResize() {
+  windowWidth.value = window.innerWidth;
+}
 const isLoading = ref(false);
 const hasMorePages = ref(true);
 const showGoTop = ref(false);
-const infiniteScrollTrigger = ref(null);
 
 const {
   searchQuery,
@@ -77,7 +95,11 @@ const {
   clearSearchBar,
   filterAndPaginate,
   init,
-  totalServerPages
+  totalServerPages,
+  allItems,
+  visibleMobileItems,
+  goToNextMobilePage,
+  currentMobilePages
 } = usePaginatedSearch({
   fetchPage: props.fetchPage,
   searchApi: props.searchApi,
@@ -86,71 +108,101 @@ const {
   selectedSports
 });
 
-// Infinite scroll for mobile (debounced, only one page per scroll event)
-let loadingNextPage = false;
-let debounceTimeout = null;
-let hasTriggeredOnce = false; // 👈 Only allow one load per threshold pass
-
-const handleScroll = () => {
-  if (
-    !isMobile.value ||
-    isLoading.value ||
-    !hasMorePages.value ||
-    loadingNextPage ||
-    hasTriggeredOnce // 👈 Exit if already triggered
-  ) return;
-
-  if (debounceTimeout) clearTimeout(debounceTimeout);
-  debounceTimeout = setTimeout(() => {
-    const trigger = infiniteScrollTrigger.value;
-    if (!trigger) return;
-
-    const rect = trigger.getBoundingClientRect();
-    if (rect.top < window.innerHeight + 0) {
-      hasTriggeredOnce = true; // 👈 Lock until next scroll
-      loadingNextPage = true;
-      isLoading.value = true;
-
-      goToNextPage().then(async () => {
-        await nextTick();
-        isLoading.value = false;
-        hasMorePages.value = serverPage.value < totalServerPages.value;
-        loadingNextPage = false;
-      });
-    }
-  }, 200);
-};
+function manualLoadMore() {
+  // Debug: manually trigger next memory page
+  // eslint-disable-next-line no-console
+  console.log('[DEBUG] Manual Load More clicked');
+  goToNextMobilePage();
+}
 
 
-const scrollListener = () => {
-  const trigger = infiniteScrollTrigger.value;
-  if (trigger) {
-    const rect = trigger.getBoundingClientRect();
-    if (rect.top > window.innerHeight + 0) {
-      hasTriggeredOnce = false; // 👈 Reset only when user scrolls past
-    }
+
+
+// --- Infinite Scroll (Mobile) ---
+
+let observer = null;
+let observerLocked = false;
+const hasUserScrolled = ref(false);
+
+// Only disconnect observer in watcher if not mobile or user hasn't scrolled
+watch([visibleMobileItems, allItems], async () => {
+  if (!isMobile.value || !hasUserScrolled.value) {
+    observer?.disconnect();
   }
+});
 
-  handleScroll();
-  showGoTop.value = window.scrollY > 300;
+const createObserver = () => {
+  if (observer) observer.disconnect();
+  observer = new IntersectionObserver(async (entries) => {
+    const entry = entries[0];
+    // eslint-disable-next-line no-console
+    console.log('[DEBUG] IntersectionObserver callback', { entry, isLoading: isLoading.value, observerLocked });
+    if (entry && entry.isIntersecting && !isLoading.value && !observerLocked) {
+      observerLocked = true;
+      observer.disconnect(); // Prevent further triggers until next user scroll
+      const sentinel = entry.target;
+      const prevBottom = sentinel.getBoundingClientRect().bottom;
+      isLoading.value = true;
+      // eslint-disable-next-line no-console
+      console.log('[DEBUG] Calling goToNextMobilePage');
+      let revealed = goToNextMobilePage();
+      await nextTick();
+      await nextTick();
+      let newSentinel = document.querySelector('[data-testid="infinite-scroll-sentinel"]');
+      if (!revealed && serverPage.value < totalServerPages.value) {
+        // eslint-disable-next-line no-console
+        console.log('[DEBUG] Fetching next server page');
+        await goToNextPage();
+        await nextTick();
+        revealed = goToNextMobilePage();
+        await nextTick();
+        await nextTick();
+        newSentinel = document.querySelector('[data-testid="infinite-scroll-sentinel"]');
+      }
+      isLoading.value = false;
+      hasMorePages.value = (visibleMobileItems.value.length < allItems.value.length) || (serverPage.value < totalServerPages.value);
+      const newLast = document.querySelector('[data-testid="infinite-scroll-sentinel"]');
+      if (newLast) {
+        const newBottom = newLast.getBoundingClientRect().bottom;
+        window.scrollBy({ top: newBottom - prevBottom });
+      }
+      // Do NOT reconnect observer here; wait for user scroll
+      observerLocked = false;
+    }
+  }, { threshold: 0.1 });
 };
 
-
-const scrollToTop = () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+const onScroll = () => {
+  showGoTop.value = window.scrollY > 300;
+  hasUserScrolled.value = true;
+  if (observerLocked) observerLocked = false;
+  // Attach observer after user scrolls
+  if (isMobile.value) {
+    nextTick(() => {
+      const sentinel = document.querySelector('[data-testid="infinite-scroll-sentinel"]');
+      if (sentinel) {
+        if (!observer) createObserver();
+        observer.disconnect();
+        observer.observe(sentinel);
+      }
+    });
+  }
 };
 
 onMounted(() => {
   init();
-  if (isMobile.value) {
-    window.addEventListener('scroll', scrollListener);
-  }
+  window.addEventListener('resize', handleResize);
+  if (isMobile.value) window.addEventListener('scroll', onScroll);
+  // Create observer instance on mount
+  createObserver();
 });
 onUnmounted(() => {
-  if (isMobile.value) {
-    window.removeEventListener('scroll', scrollListener);
-  }
+  observer?.disconnect();
+  window.removeEventListener('resize', handleResize);
+  window.removeEventListener('scroll', onScroll);
 });
+
+const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 </script>
 
 <style scoped>
