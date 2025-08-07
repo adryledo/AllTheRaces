@@ -57,7 +57,6 @@ export default function usePaginatedSearch(
 
   // --- Mobile memory paging ---
   const currentMobilePages = ref(1);
-  // Use filteredItems for mobile visibility so filters apply
   const visibleMobileItems = computed(() => {
     return filteredItems.value.slice(0, currentMobilePages.value * itemsPerPage);
   });
@@ -186,8 +185,6 @@ export default function usePaginatedSearch(
     }
     
     goToPage(1);
-    // Reset mobile pagination to start from first page after filter change
-    currentMobilePages.value = 1;
   };
 
   // Initial fetch
@@ -196,8 +193,7 @@ export default function usePaginatedSearch(
     allItems.value = initialData.items;
     filteredItems.value = [...allItems.value];
     totalServerPages.value = initialData.totalPages;
-    // Ensure mobile pagination starts at first page
-    currentMobilePages.value = 1;
+    resetMobilePages();
   };
 
   return {
