@@ -1,3 +1,5 @@
+import os
+from flask_env import FlaskEnv
 from ccnorte_scrapper import CcnorteScrapper
 from crono4sports_scrapper import Crono4SportsScrapper
 from i_scrapper import IScrapper
@@ -7,10 +9,15 @@ from sportmaniacs_scrapper import SportmaniacsScrapper
 
 scrappers: list[IScrapper] = [CcnorteScrapper(), SportmaniacsScrapper(), Crono4SportsScrapper()]
 
+
+flask_env = os.environ.get('FLASK_ENV', FlaskEnv.DEVELOPMENT.value)
+default_max_races = 300 if flask_env == FlaskEnv.PRODUCTION.value else 30
+default_max_results = 50 if flask_env == FlaskEnv.PRODUCTION.value else 30
+
 def import_races() -> list[Race]:
     races: list[Race] = []
     for scrapper in scrappers:
-        for race in scrapper.get_races(300):
+        for race in scrapper.get_races(default_max_races):
             races.append(race)
             print(race)
         print("\n")
@@ -21,7 +28,7 @@ def import_races() -> list[Race]:
 def import_results() -> list[RaceResult]:
     results: list[RaceResult] = []
     for scrapper in scrappers:
-        for result in scrapper.get_results(50):
+        for result in scrapper.get_results(default_max_results):
             results.append(result)
             print(result)
         print('\n')
