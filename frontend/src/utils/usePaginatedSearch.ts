@@ -57,11 +57,13 @@ export default function usePaginatedSearch(
 
   // --- Mobile memory paging ---
   const currentMobilePages = ref(1);
+  // Use filteredItems for mobile visibility so filters apply
   const visibleMobileItems = computed(() => {
-    return allItems.value.slice(0, currentMobilePages.value * itemsPerPage);
+    return filteredItems.value.slice(0, currentMobilePages.value * itemsPerPage);
   });
   const goToNextMobilePage = () => {
-    const maxPages = Math.ceil(allItems.value.length / itemsPerPage);
+    // Determine max pages based on currently filtered items
+    const maxPages = Math.ceil(filteredItems.value.length / itemsPerPage);
     // eslint-disable-next-line no-console
     console.log('[DEBUG] goToNextMobilePage: currentMobilePages', currentMobilePages.value, 'maxPages', maxPages);
     if (currentMobilePages.value < maxPages) {
@@ -103,7 +105,8 @@ export default function usePaginatedSearch(
         allItems.value = allItems.value.concat(newData.items);
         totalServerPages.value = newData.totalPages;
         console.debug('[PaginatedSearch] allItems after concat:', allItems.value.length);
-        resetFilter();
+        // Preserve current filters and update filtered items
+        filterAndPaginate();
       } else {
         console.debug('[PaginatedSearch] No new items fetched.');
       }
@@ -141,9 +144,9 @@ export default function usePaginatedSearch(
     selectedRegions.value = [];
     selectedSports.value = [];
     filteredItems.value = [...allItems.value];
-    resetMobilePages();
   };
 
+  // Move filterAndPaginate above goToNextPage so it can be called earlier
   const filterAndPaginate = () => {
     const lowerCaseFilter = searchQuery.value.toLowerCase();
     const hasRegionFilter = selectedRegions.value.length > 0;
@@ -161,10 +164,8 @@ export default function usePaginatedSearch(
       filteredItems.value = filteredItems.value.filter(item => {
         if (item.sport == null) return false;
         if (Array.isArray(item.sport)) {
-          // item.sport is an array, check if any sportId matches
           return item.sport.some(sid => selectedSportIds.includes(sid));
         } else {
-          // item.sport is a single number
           return selectedSportIds.includes(item.sport);
         }
       });
@@ -185,6 +186,8 @@ export default function usePaginatedSearch(
     }
     
     goToPage(1);
+    // Reset mobile pagination to start from first page after filter change
+    currentMobilePages.value = 1;
   };
 
   // Initial fetch
@@ -193,7 +196,8 @@ export default function usePaginatedSearch(
     allItems.value = initialData.items;
     filteredItems.value = [...allItems.value];
     totalServerPages.value = initialData.totalPages;
-    resetMobilePages();
+    // Ensure mobile pagination starts at first page
+    currentMobilePages.value = 1;
   };
 
   return {
