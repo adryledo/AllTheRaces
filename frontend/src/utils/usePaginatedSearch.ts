@@ -63,16 +63,10 @@ export default function usePaginatedSearch(
   const goToNextMobilePage = () => {
     // Determine max pages based on currently filtered items
     const maxPages = Math.ceil(filteredItems.value.length / itemsPerPage);
-    // eslint-disable-next-line no-console
-    console.log('[DEBUG] goToNextMobilePage: currentMobilePages', currentMobilePages.value, 'maxPages', maxPages);
     if (currentMobilePages.value < maxPages) {
       currentMobilePages.value++;
-      // eslint-disable-next-line no-console
-      console.log('[DEBUG] goToNextMobilePage: incremented to', currentMobilePages.value);
       return true;
     }
-    // eslint-disable-next-line no-console
-    console.log('[DEBUG] goToNextMobilePage: not incremented');
     return false;
   };
   const resetMobilePages = () => {
@@ -94,20 +88,14 @@ export default function usePaginatedSearch(
 
   const goToNextPage = async () => {
     // Desktop: classic paging
-    console.debug('[PaginatedSearch] goToNextPage called. currentPage:', currentPage.value, 'totalPages:', totalPages.value, 'serverPage:', serverPage.value, 'totalServerPages:', totalServerPages.value);
     if (currentPage.value >= totalPages.value && serverPage.value < totalServerPages.value) {
-      console.debug('[PaginatedSearch] Fetching next server page:', serverPage.value + 1);
       const newData = await fetchPage(serverPage.value + 1);
-      console.debug('[PaginatedSearch] Fetched data:', newData);
       if (newData.items && newData.items.length > 0) {
         serverPage.value++;
         allItems.value = allItems.value.concat(newData.items);
         totalServerPages.value = newData.totalPages;
-        console.debug('[PaginatedSearch] allItems after concat:', allItems.value.length);
         // Preserve current filters and update filtered items
         filterAndPaginate();
-      } else {
-        console.debug('[PaginatedSearch] No new items fetched.');
       }
     }
     if (currentPage.value < totalPages.value) {
@@ -122,11 +110,14 @@ export default function usePaginatedSearch(
         selectedRegions.value,
         selectedSports.value
       );
-      // Add to allItems if they are not already present
-      allItems.value = [...new Set([...allItems.value, ...items])];
-      filteredItems.value = items;
-      goToPage(1);
-      resetMobilePages();
+      // Merge new items into allItems without duplicates (based on item.id)
+      const existingIds = new Set(allItems.value.map(i => i.id));
+      const uniqueNew = items.filter(i => !existingIds.has(i.id));
+      allItems.value = [...allItems.value, ...uniqueNew];
+      // Apply current filters (region, sport, text) to the updated allItems
+      filterAndPaginate();
+      // Reset mobile pagination to start from first page of new results
+      currentMobilePages.value = 1;
     } catch (error) {
       console.error('Error searching items:', error);
     }
