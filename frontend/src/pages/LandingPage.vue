@@ -1,14 +1,25 @@
 <template>
   <div class="gallery-hero">
-    <div class="gallery-hero-content">
-      <h1 class="gallery-title">{{$t('landing.welcome')}}</h1>
+    <div class="gallery-hero-content gallery-hero-content--overlay">
       <div class="row landing-btn-row">
         <div class="col-12 col-md-6 mb-3 mb-md-0 d-flex justify-content-center landing-btn-col">
-          <router-link to="/inscriptions" class="btn button-section w-100">{{$t('landing.inscriptions')}}</router-link>
+          <router-link to="/inscriptions" class="btn button-section">{{$t('landing.inscriptions')}}</router-link>
         </div>
         <div class="col-12 col-md-6 d-flex justify-content-center landing-btn-col">
-          <router-link to="/results" class="btn button-section w-100">{{$t('landing.results')}}</router-link>
+          <router-link to="/results" class="btn button-section">{{$t('landing.results')}}</router-link>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile-only clone placed after the hero -->
+  <div class="gallery-hero-content gallery-hero-content--below" aria-hidden="true">
+    <div class="row landing-btn-row">
+      <div class="col-12 col-md-6 mb-3 mb-md-0 d-flex justify-content-center landing-btn-col">
+        <router-link to="/inscriptions" class="btn button-section">{{$t('landing.inscriptions')}}</router-link>
+      </div>
+      <div class="col-12 col-md-6 d-flex justify-content-center landing-btn-col">
+        <router-link to="/results" class="btn button-section">{{$t('landing.results')}}</router-link>
       </div>
     </div>
   </div>
@@ -54,24 +65,33 @@ export default {
   transform: translateY(-4px) scale(1.025);
   z-index: 2;
 }
+.gallery-hero-content--below { display: none; }
+
 @media (max-width: 767px) {
   .landing-btn-row {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     display: flex;
-    gap: 0.5rem;
+    gap: 0.25rem; /* narrowed gap between buttons */
+    padding: 0 0.5rem;
   }
+
   .landing-btn-col {
-    flex: 1 1 0;
-    max-width: 50%;
-    min-width: 0;
-    margin-bottom: 0 !important;
+    flex: 1 1 100%;
+    max-width: 100%;
+    margin-bottom: 0.75rem;
   }
+
   .button-section {
     min-height: 100px;
-    min-width: 0;
-    max-width: 100%;
-    font-size: 1.1rem;
-    padding: 0.5rem 0.5rem;
+    padding: 0.75rem 1rem;
+    font-size: 1.2rem;
+    white-space: normal; /* allows multi-line text if needed */
+  }
+  .gallery-hero-content--overlay { display: none !important; }
+  .gallery-hero-content--below {
+    display: block;
+    width: min(90%, 720px);
+    margin: 1rem auto 0;
   }
 }
 </style>
