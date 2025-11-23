@@ -1,3 +1,5 @@
 {
-  "CORS_ORIGINS": "http://127.0.0.1:3000"
+  "CORS_ORIGINS": "http://127.0.0.1:3000",
+  "PULSAR_CONNECTION_STRING": "pulsar://localhost:6650",
+  "PULSAR_TOPIC": "persistent://public/default/scrapper-exceptions"
 }

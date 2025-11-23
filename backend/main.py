@@ -12,6 +12,7 @@ import os
 import threading
 import time
 import unicodedata
+import pulsar
 
 flask_env = os.environ.get('FLASK_ENV', 'development')
 
@@ -26,16 +27,26 @@ with open(config_path) as config_file:
 CORS_ORIGINS = config.get("CORS_ORIGINS", "http://127.0.0.1:3000")
 CORS(app, resources={r"/api/*": {"origins": CORS_ORIGINS}})
 
+# Pulsar setup
+pulsar_producer = None
+try:
+    pulsar_url = config.get("PULSAR_CONNECTION_STRING")
+    pulsar_topic = config.get("PULSAR_TOPIC")
+    if pulsar_url and pulsar_topic:
+        pulsar_client = pulsar.Client(pulsar_url)
+        pulsar_producer = pulsar_client.create_producer(pulsar_topic)
+except Exception as e:
+    print(f"Failed to initialize Pulsar: {e}")
 
-inscriptions: list[Race] = import_races()
-results: list[RaceResult] = import_results()
+inscriptions: list[Race] = import_races(pulsar_producer)
+results: list[RaceResult] = import_results(pulsar_producer)
 
 def refresh_data_periodically():
     global inscriptions, results
     while True:
         time.sleep(21600)  # 6 hours in seconds
-        inscriptions = import_races()
-        results = import_results()
+        inscriptions = import_races(pulsar_producer)
+        results = import_results(pulsar_producer)
 
 refresh_thread = threading.Thread(target=refresh_data_periodically, daemon=True)
 refresh_thread.start()
